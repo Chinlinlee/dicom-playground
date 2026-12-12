@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: site
-          image: dicom-playground:latest
+          image: docker.io/library/dicom-playground:latest
           imagePullPolicy: Never
           ports:
             - containerPort: 8080

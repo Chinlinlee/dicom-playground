@@ -1,6 +1,6 @@
 ---
 import ThickPageLayout from '../layouts/ThickPageLayout.astro';
-import { ToolPlaceholder } from '../components/ToolPlaceholder';
+import { ToolShell } from '../components/ToolShell';
 import Content from '../content/tools/viewer.mdx';
 import '../styles/global.css';
 
@@ -23,6 +23,6 @@ const jsonLd = {
   intro="把 DICOM 檔案拖進來直接看——支援常見壓縮格式與多幀，免安裝軟體。"
   jsonLd={jsonLd}
 >
-  <ToolPlaceholder slot="tool" title="DICOM Viewer" client:only="react" />
+  <ToolShell slot="tool" title="DICOM Viewer" client:only="react" />
   <Content />
 </ThickPageLayout>

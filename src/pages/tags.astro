@@ -1,6 +1,6 @@
 ---
 import ThickPageLayout from '../layouts/ThickPageLayout.astro';
-import { ToolPlaceholder } from '../components/ToolPlaceholder';
+import { ToolShell } from '../components/ToolShell';
 import Content from '../content/tools/tags.mdx';
 import '../styles/global.css';
 
@@ -23,6 +23,6 @@ const jsonLd = {
   intro="全部標籤一覽可搜尋：先確認 Transfer Syntax，再決定用哪個工具開。"
   jsonLd={jsonLd}
 >
-  <ToolPlaceholder slot="tool" title="標籤檢視器" client:only="react" />
+  <ToolShell slot="tool" title="標籤檢視器" client:only="react" />
   <Content />
 </ThickPageLayout>

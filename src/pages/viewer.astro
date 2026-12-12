@@ -1,0 +1,28 @@
+---
+import ThickPageLayout from '../layouts/ThickPageLayout.astro';
+import { ToolPlaceholder } from '../components/ToolPlaceholder';
+import Content from '../content/tools/viewer.mdx';
+import '../styles/global.css';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'DICOM Playground Viewer',
+  url: 'https://dicom-playground.chin0.com/viewer',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'TWD' },
+  description: '在瀏覽器裡開啟 DICOM 影像，支援常見壓縮格式、多幀與窗寬窗位調整。',
+};
+---
+
+<ThickPageLayout
+  title="線上 DICOM Viewer — 瀏覽器直接看 DICOM 影像 | DICOM Playground"
+  description="拖入 .dcm 就看圖：支援未壓縮、RLE、JPEG、JPEG-LS、JPEG 2000 等格式，多幀切換與窗寬窗位調整，檔案不離開瀏覽器。"
+  heading="線上 DICOM Viewer"
+  intro="把 DICOM 檔案拖進來直接看——支援常見壓縮格式與多幀，免安裝軟體。"
+  jsonLd={jsonLd}
+>
+  <ToolPlaceholder slot="tool" title="DICOM Viewer" client:only="react" />
+  <Content />
+</ThickPageLayout>

@@ -1,17 +1,23 @@
 ---
+import ThickPageLayout from '../layouts/ThickPageLayout.astro';
+import Content from '../content/tools/home.mdx';
 import '../styles/global.css';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'DICOM Playground',
+  url: 'https://dicom-playground.chin0.com',
+  description: '在瀏覽器裡看、查、匯出與產生 DICOM，檔案不離開瀏覽器。',
+};
 ---
 
-<html lang="zh-Hant">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>DICOM Playground</title>
-  </head>
-  <body>
-    <main>
-      <h1>DICOM Playground</h1>
-      <p>瀏覽器內 DICOM 工具箱，檔案不離開瀏覽器。</p>
-    </main>
-  </body>
-</html>
+<ThickPageLayout
+  title="DICOM Playground — 線上 DICOM Viewer、標籤檢視與假檔產生"
+  description="免安裝的瀏覽器 DICOM 工具箱：線上看 DICOM 影像、查標籤、匯出截圖、產生假 DICOM 測試檔。檔案只在本機處理，不上傳。"
+  heading="DICOM Playground"
+  intro="在瀏覽器裡看、查、匯出與產生 DICOM——拖入檔案即可使用，檔案不離開瀏覽器。"
+  jsonLd={jsonLd}
+>
+  <Content />
+</ThickPageLayout>

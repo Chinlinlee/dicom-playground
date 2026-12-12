@@ -1,0 +1,28 @@
+---
+import ThickPageLayout from '../layouts/ThickPageLayout.astro';
+import { ToolPlaceholder } from '../components/ToolPlaceholder';
+import Content from '../content/tools/snap.mdx';
+import '../styles/global.css';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'DICOM Playground Snap',
+  url: 'https://dicom-playground.chin0.com/snap',
+  applicationCategory: 'MultimediaApplication',
+  operatingSystem: 'Any',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'TWD' },
+  description: '將 DICOM Viewer 當前幀含窗寬窗位狀態匯出為 PNG。',
+};
+---
+
+<ThickPageLayout
+  title="DICOM 截圖匯出 PNG — Viewer 畫面快照 | DICOM Playground"
+  description="把 DICOM Viewer 當前幀與窗寬窗位匯出為 PNG，預覽確認非全黑全白才下載，檔名不含病人敏感欄位。"
+  heading="DICOM 截圖匯出"
+  intro="選定幀與窗寬窗位後一鍵匯出 PNG，方便貼到文件與 issue。"
+  jsonLd={jsonLd}
+>
+  <ToolPlaceholder slot="tool" title="截圖匯出" client:only="react" />
+  <Content />
+</ThickPageLayout>

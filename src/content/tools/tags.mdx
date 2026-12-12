@@ -1,0 +1,30 @@
+## 這個工具做什麼
+
+列出 DICOM 檔案的全部標籤（group / element / VR / 值），讓你不用安裝桌面工具就能快速確認 UID、Modality、影像尺寸與 Transfer Syntax。
+
+## 使用步驟
+
+1. 把 `.dcm` 檔案拖到工具區，或先在任一工具頁選好檔案（會自動沿用到本頁）。
+2. 用搜尋框依 tag 編號或值關鍵字過濾，例如搜尋 `0020` 看 UID 系列。
+3. 關鍵欄位（Patient / Study / Series / Instance UID、Transfer Syntax UID）會突出顯示；壓縮格式會標示類型。
+4. 需要哪一列就按複製，貼到 issue 或文件裡。
+
+## 常見問題
+
+<details>
+  <summary>看不到某些標籤（例如像素資料）是正常嗎？</summary>
+
+  像素資料（Pixel Data）體積太大，不列在標籤列表中；其餘標籤包含私有標籤都會列出。
+</details>
+
+<details>
+  <summary>如何確認檔案是不是壓縮過？</summary>
+
+  看 Transfer Syntax UID：`1.2.840.10008.1.2.4.*` 開頭多為壓縮格式，本頁也會以類型標示提醒你。
+</details>
+
+<details>
+  <summary>檔案會被記錄下來嗎？</summary>
+
+  不會。解析在本機瀏覽器完成，標籤值不會送到任何伺服器。
+</details>

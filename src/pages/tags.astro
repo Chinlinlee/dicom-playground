@@ -1,0 +1,28 @@
+---
+import ThickPageLayout from '../layouts/ThickPageLayout.astro';
+import { ToolPlaceholder } from '../components/ToolPlaceholder';
+import Content from '../content/tools/tags.mdx';
+import '../styles/global.css';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'DICOM Playground Tag Inspector',
+  url: 'https://dicom-playground.chin0.com/tags',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'TWD' },
+  description: '列出 DICOM 全部標籤，可搜尋複製，關鍵 UID 與 Transfer Syntax 突出顯示。',
+};
+---
+
+<ThickPageLayout
+  title="DICOM 標籤檢視器 — 查 UID 與 Transfer Syntax | DICOM Playground"
+  description="線上查看 DICOM 全部標籤：搜尋、複製，Patient/Study/Series/Instance UID 與 Transfer Syntax UID 突出標示，壓縮類型一眼可見。"
+  heading="DICOM 標籤檢視器"
+  intro="全部標籤一覽可搜尋：先確認 Transfer Syntax，再決定用哪個工具開。"
+  jsonLd={jsonLd}
+>
+  <ToolPlaceholder slot="tool" title="標籤檢視器" client:only="react" />
+  <Content />
+</ThickPageLayout>

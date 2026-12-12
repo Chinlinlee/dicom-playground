@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dicom-playground.chin0.com/sitemap-index.xml

@@ -1,0 +1,102 @@
+---
+interface ToolLink {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  intro?: string;
+  jsonLd: Record<string, unknown>;
+}
+
+const { title, description, heading, intro, jsonLd } = Astro.props;
+const hasTool = Astro.slots.has('tool');
+
+const tools: ToolLink[] = [
+  { href: '/viewer', label: 'DICOM Viewer' },
+  { href: '/tags', label: '標籤檢視器' },
+  { href: '/snap', label: '截圖匯出' },
+  { href: '/faker', label: '假 DICOM 產生器' },
+];
+const currentPath = Astro.url.pathname;
+---
+
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={Astro.url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.url} />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body class="min-h-screen bg-white text-stone-800 antialiased">
+    <header class="border-b border-stone-200">
+      <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+        <a href="/" class="text-lg font-bold text-stone-900">DICOM Playground</a>
+        <nav aria-label="工具" class="flex gap-4 text-sm">
+          {
+            tools.map((tool) => (
+              <a
+                href={tool.href}
+                aria-current={currentPath === tool.href ? 'page' : undefined}
+                class="text-stone-600 hover:text-stone-900 aria-current:font-bold aria-current:text-stone-900"
+              >
+                {tool.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-4xl px-4">
+      <h1 class="mt-8 text-3xl font-bold text-stone-900">{heading}</h1>
+      {intro && <p class="mt-3 text-stone-600">{intro}</p>}
+
+      {
+        hasTool && (
+          <>
+            <p class="mt-6 rounded bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              本站為開發與學習工具，非醫療器材，不用於診斷。你的檔案只在瀏覽器本機處理，不會上傳到任何伺服器。
+            </p>
+            <section aria-label="工具操作區" class="mt-4">
+              <slot name="tool" />
+            </section>
+          </>
+        )
+      }
+
+      <article class="mdx-content mt-10">
+        <slot />
+      </article>
+
+      <nav aria-label="其他工具" class="mt-14 border-t border-stone-200 py-6">
+        <h2 class="text-sm font-bold tracking-wide text-stone-500">其他工具</h2>
+        <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          {
+            tools.map((tool) => (
+              <li>
+                <a href={tool.href} class="text-blue-700 hover:underline">
+                  {tool.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </main>
+
+    <footer class="border-t border-stone-200 py-6 text-center text-xs text-stone-500">
+      DICOM Playground — 檔案不離開瀏覽器，非醫療器材。
+    </footer>
+  </body>
+</html>

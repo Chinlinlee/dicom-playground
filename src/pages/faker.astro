@@ -1,0 +1,28 @@
+---
+import ThickPageLayout from '../layouts/ThickPageLayout.astro';
+import { ToolPlaceholder } from '../components/ToolPlaceholder';
+import Content from '../content/tools/faker.mdx';
+import '../styles/global.css';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'DICOM Playground Faker',
+  url: 'https://dicom-playground.chin0.com/faker',
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'TWD' },
+  description: '在瀏覽器產生 JPEG Baseline 假 DICOM 測試檔，zip 下載，可拖回 Viewer 驗證。',
+};
+---
+
+<ThickPageLayout
+  title="假 DICOM 產生器 — 線上產生測試 DICOM | DICOM Playground"
+  description="免後端、免安裝：線上產生假 DICOM 測試檔（JPEG Baseline），三種像素來源，zip 下載，產出標示為模擬資料。"
+  heading="假 DICOM 產生器"
+  intro="給開發與測試用的假 DICOM 一鍵產生，產出標示為模擬資料。"
+  jsonLd={jsonLd}
+>
+  <ToolPlaceholder slot="tool" title="假 DICOM 產生器" client:only="react" />
+  <Content />
+</ThickPageLayout>

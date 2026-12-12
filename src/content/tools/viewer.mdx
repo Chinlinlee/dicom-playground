@@ -1,0 +1,40 @@
+## 這個工具做什麼
+
+在瀏覽器裡直接開啟 DICOM 影像：拖入檔案即可看圖，支援多幀切換、窗寬窗位調整與縮放，不需要安裝任何桌面軟體，影像也不會離開你的裝置。
+
+## 使用步驟
+
+1. 把 `.dcm` 檔案拖到工具區，或點擊選取檔案。
+2. 影像顯示後，拖曳可調整窗寬窗位，滾輪可縮放。
+3. 多幀（multiframe）檔案可切換幀號瀏覽。
+4. 看不到影像時，先到[標籤檢視器](/tags)確認 Transfer Syntax 是否在支援清單內。
+
+## 支援的 Transfer Syntax
+
+- 未壓縮：Implicit VR Little Endian、Explicit VR Little Endian、Explicit VR Big Endian、Deflated Explicit VR Little Endian
+- RLE Lossless
+- JPEG Baseline、JPEG Extended、JPEG Lossless
+- JPEG-LS（lossless 與 near-lossless）
+- JPEG 2000（lossless 與 lossy）
+
+不支援：MPEG-2 / MPEG-4 影片格式與 JPIP——瀏覽器沒有對應的解碼器，工具會明確顯示不支援的理由與 UID，不會顯示空白畫面。
+
+## 常見問題
+
+<details>
+  <summary>為什麼有些檔案打不開？</summary>
+
+  多半是 Transfer Syntax 不在支援清單（例如 MPEG 壓縮），或檔案已損毀。工具會顯示偵測到的 Transfer Syntax UID，方便你對照。
+</details>
+
+<details>
+  <summary>第一次看圖要等很久嗎？</summary>
+
+  壓縮格式需要載入對應的解碼器（WASM），第一次解碼會稍等幾秒，之後同一格式就很快。工具只載入命中格式的解碼器，不會一次載入全部。
+</details>
+
+<details>
+  <summary>我的醫療影像安全嗎？</summary>
+
+  檔案只在你的瀏覽器本機處理，不會上傳。仍建議只開啟已去識別化的檔案，並遵守你的機構規範。
+</details>

@@ -1,0 +1,34 @@
+## 這個工具做什麼
+
+產生測試用的假 DICOM 檔案：不用先蒐集真實影像，就能給 Viewer、PACS 模擬器或匯入流程餵測試資料。所有產出都標示為模擬資料。
+
+## 使用步驟
+
+1. 設定病患、檢查、系列、影像與幀數（預設各 1）。
+2. 選擇像素來源：程序產生的圖形幀、程序隨機彩色圖，或上傳自己的圖片序列（每張圖對應一個 Instance）。
+3. 產生後下載單一 zip，內部目錄為 `StudyUID/SeriesUID/InstanceNumber.dcm`。
+4. 把產出的 DICOM 拖到 [DICOM Viewer](/viewer) 驗證可開。
+
+## 格式說明
+
+產出固定使用 JPEG Baseline 8-bit（DICOM 傳輸語法相容性最佳的格式之一），方便被各家 Viewer 與工具讀取。解碼端支援的格式清單見 [DICOM Viewer](/viewer)。
+
+## 常見問題
+
+<details>
+  <summary>假 DICOM 可以拿去用在正式系統嗎？</summary>
+
+  不行。假 DICOM 帶有模擬識別資訊，只能用於開發與測試環境。
+</details>
+
+<details>
+  <summary>上傳圖片的順序如何決定？</summary>
+
+  你在工具裡排列的縮圖順序就是 InstanceNumber 順序：一張圖就是一個 Instance。
+</details>
+
+<details>
+  <summary>為什麼不用網路上的隨機圖片？</summary>
+
+  產生過程不連外，確保離線可用、結果可重現；隨機圖像由本機程序產生。
+</details>

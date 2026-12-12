@@ -11,7 +11,7 @@ export function ToolShell({ title }: { title: string }) {
   return (
     <div className="flex flex-col gap-4">
       <FilePicker onFileChange={setFile} />
-      <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 text-center">
+      <div className="flex h-40 flex-col items-center justify-center gap-2 border border-term-border bg-black/40 text-center">
         <p className="font-bold text-zinc-200">{title}</p>
         <p className="text-sm text-zinc-400">
           {file

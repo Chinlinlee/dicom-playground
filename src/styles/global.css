@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+/* 色彩 token（唯一定義層）：表面一律用 term token 且方角；按鈕維持 lime 主鈕 + zinc 描邊；文字維持 zinc 階梯。 */
+@theme {
+  --color-term-border: #2b3d24;
+  --color-term-surface: #0a0f08;
+  --color-term-head: #131c0e;
+  --color-term-muted: #71905f;
+  --color-term-dim: #22331a;
+  --color-term-page: #0a0c0a;
+  --color-term-text: #d8e8d8;
+}
+
 :root {
   color-scheme: dark;
 }
@@ -44,7 +55,7 @@
 
 .mdx-content details {
   margin-top: 0.75rem;
-  border: 1px solid var(--color-zinc-800);
+  border: 1px solid var(--color-term-border);
   border-radius: 0.5rem;
   padding: 0.75rem 1rem;
 }
@@ -58,44 +69,44 @@
 /* 工具頁終端 pane 版型（Task 16）：方角 pane、pane 標題列、session 段格 meter。
    注意：影像 viewport 本身禁止任何覆蓋層，此處樣式只作用於影像以外的框。 */
 .term-pane {
-  border: 1px solid #2b3d24;
-  background: #0a0f08;
+  border: 1px solid var(--color-term-border);
+  background: var(--color-term-surface);
 }
 
 .term-pane-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #2b3d24;
-  background: #131c0e;
+  border-bottom: 1px solid var(--color-term-border);
+  background: var(--color-term-head);
   padding: 6px 12px;
   font-size: 11px;
   letter-spacing: 0.08em;
-  color: #71905f;
+  color: var(--color-term-muted);
 }
 
 .term-pane-head .term-dot {
   display: block;
   width: 7px;
   height: 7px;
-  border: 1px solid #71905f;
+  border: 1px solid var(--color-term-muted);
 }
 
 .term-meter {
   display: flex;
   gap: 2px;
-  border: 1px solid #2b3d24;
+  border: 1px solid var(--color-term-border);
   padding: 2px;
 }
 
 .term-meter i {
   flex: 1;
   height: 9px;
-  background: #22331a;
+  background: var(--color-term-dim);
 }
 
 .term-meter i.f {
-  background: #a3e635;
+  background: var(--color-lime-400);
 }
 
 /* 說明 dialog（原生 <dialog>，內容為頁面 MDX，留在 DOM 供 SEO/無 JS 閱讀） */
@@ -105,9 +116,9 @@
   height: fit-content;
   margin: auto;
   padding: 0;
-  border: 1px solid #a3e635;
-  background: #0a0f08;
-  color: #d8e8d8;
+  border: 1px solid var(--color-lime-400);
+  background: var(--color-term-surface);
+  color: var(--color-term-text);
   box-shadow: 0 30px 90px rgb(0 0 0 / 0.8);
 }
 
@@ -129,6 +140,6 @@
 .term-range-v {
   writing-mode: vertical-lr;
   direction: rtl;
-  accent-color: #a3e635;
+  accent-color: var(--color-lime-400);
   cursor: ns-resize;
 }

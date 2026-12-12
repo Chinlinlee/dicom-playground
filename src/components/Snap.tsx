@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FilePicker } from './FilePicker';
+import { FilePicker, type FilePickerHandle } from './FilePicker';
 import { parseDicomFile } from '../lib/dicom/parse';
 import { trackToolUse } from '../lib/analytics';
 import { createViewer, type ViewerHandle } from '../lib/cornerstone/init';
@@ -24,6 +24,9 @@ export function Snap() {
   const [exporting, setExporting] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [blankWarning, setBlankWarning] = useState<string | null>(null);
+  const pickerRef = useRef<FilePickerHandle | null>(null);
+  const dragCounterRef = useRef(0);
+  const [dragActive, setDragActive] = useState(false);
 
   useEffect(() => {
     fileRef.current = file;
@@ -180,18 +183,59 @@ export function Snap() {
     }
   };
 
+  // 工具操作區拖放：僅 Files 拖曳觸發，計數避免子元素進出造成閃爍（仿 Viewer，不攔截 viewport 的 pointer 操作）
+  const hasFiles = (event: React.DragEvent) => event.dataTransfer.types.includes('Files');
+
+  const handleToolDragEnter = (event: React.DragEvent) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dragCounterRef.current += 1;
+    setDragActive(true);
+  };
+
+  const handleToolDragOver = (event: React.DragEvent) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+  };
+
+  const handleToolDragLeave = (event: React.DragEvent) => {
+    if (!hasFiles(event)) return;
+    dragCounterRef.current -= 1;
+    if (dragCounterRef.current <= 0) {
+      dragCounterRef.current = 0;
+      setDragActive(false);
+    }
+  };
+
+  const handleToolDrop = (event: React.DragEvent) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dragCounterRef.current = 0;
+    setDragActive(false);
+    const dropped = event.dataTransfer.files?.[0];
+    if (dropped) pickerRef.current?.acceptFile(dropped);
+  };
+
   return (
-    <div className="flex flex-col gap-4">
-      <FilePicker onFileChange={handleFileChange} />
+    <div
+      className={`flex flex-col gap-4 rounded-lg border-2 border-dashed transition-colors ${
+        dragActive ? 'border-lime-400 bg-lime-400/10' : 'border-transparent'
+      }`}
+      onDragEnter={handleToolDragEnter}
+      onDragOver={handleToolDragOver}
+      onDragLeave={handleToolDragLeave}
+      onDrop={handleToolDrop}
+    >
+      <FilePicker ref={pickerRef} variant="toolbar" onFileChange={handleFileChange} />
 
       <div
         ref={viewportRef}
         data-testid="snap-viewport"
-        className="h-[420px] w-full overflow-hidden rounded-lg bg-black"
+        className="h-[420px] w-full overflow-hidden bg-black"
       />
 
       {frameCount > 1 && (
-        <div className="flex items-center gap-3 rounded-lg border border-zinc-800 px-4 py-3">
+        <div className="flex items-center gap-3 border border-term-border px-4 py-3">
           <button
             type="button"
             disabled={frameIndex <= 0}
@@ -232,14 +276,14 @@ export function Snap() {
         <p
           role="alert"
           data-testid="snap-blank-warning"
-          className="rounded bg-zinc-800 px-4 py-3 text-sm text-zinc-200"
+          className="border border-term-border bg-black/40 px-4 py-3 text-sm text-zinc-200"
         >
           {blankWarning}
         </p>
       )}
 
       {preview && (
-        <div className="flex flex-col gap-3 rounded-lg border border-zinc-800 px-4 py-3">
+        <div className="flex flex-col gap-3 border border-term-border px-4 py-3">
           <p className="text-sm font-bold text-zinc-100">匯出預覽</p>
           <img
             data-testid="snap-preview"

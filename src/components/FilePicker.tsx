@@ -92,19 +92,19 @@ export function FilePicker({ onFileChange }: Props) {
         onDragLeave={() => setDragActive(false)}
         onDrop={handleDrop}
         className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
-          dragActive ? 'border-blue-500 bg-blue-50' : 'border-stone-300 bg-stone-50'
+          dragActive ? 'border-lime-400 bg-lime-400/10' : 'border-zinc-700 bg-zinc-900'
         }`}
       >
-        <p className="font-bold text-stone-700">
+        <p className="font-bold text-zinc-200">
           {current ? `目前檔案：${current.name}` : '將 .dcm 檔案拖到這裡'}
         </p>
-        <p className="mt-1 text-sm text-stone-500">
+        <p className="mt-1 text-sm text-zinc-400">
           {current
             ? `${formatBytes(current.size)} — 檔案只留在你的瀏覽器`
             : '或點擊下方按鈕選取，檔案不會上傳到伺服器'}
         </p>
         <div className="mt-4 flex items-center justify-center gap-3">
-          <label className="cursor-pointer rounded bg-stone-800 px-4 py-2 text-sm font-bold text-white hover:bg-stone-700">
+          <label className="cursor-pointer rounded bg-lime-400 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300">
             選取檔案
             <input
               ref={inputRef}
@@ -121,7 +121,7 @@ export function FilePicker({ onFileChange }: Props) {
             <button
               type="button"
               onClick={() => void handleClear()}
-              className="rounded border border-stone-300 px-4 py-2 text-sm text-stone-700 hover:bg-stone-100"
+              className="rounded border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
             >
               清除檔案
             </button>
@@ -129,7 +129,7 @@ export function FilePicker({ onFileChange }: Props) {
         </div>
       </div>
       {error && (
-        <p role="alert" className="mt-3 rounded bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="mt-3 rounded bg-red-950 px-3 py-2 text-sm text-red-300">
           {error}
         </p>
       )}

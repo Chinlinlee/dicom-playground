@@ -142,11 +142,11 @@ export function Viewer() {
         <button
           type="button"
           onClick={() => void loadSample()}
-          className="rounded bg-stone-800 px-4 py-2 text-sm font-bold text-white hover:bg-stone-700"
+          className="rounded bg-lime-400 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300"
         >
           載入範例影像
         </button>
-        <p className="text-sm text-stone-500">沒有檔案時可先看範例（去識別化 CT）</p>
+        <p className="text-sm text-zinc-400">沒有檔案時可先看範例（去識別化 CT）</p>
       </div>
 
       <div
@@ -156,33 +156,33 @@ export function Viewer() {
       />
 
       {frameCount > 1 && (
-        <div className="flex items-center gap-3 rounded-lg border border-stone-200 px-4 py-3">
+        <div className="flex items-center gap-3 rounded-lg border border-zinc-800 px-4 py-3">
           <button
             type="button"
             disabled={frameIndex <= 0}
             onClick={() => goToFrame(frameIndex - 1)}
-            className="rounded border border-stone-300 px-3 py-1 text-sm text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+            className="rounded border border-zinc-700 px-3 py-1 text-sm text-zinc-200 hover:bg-zinc-800 disabled:opacity-40"
           >
             上一幀
           </button>
-          <span className="text-sm text-stone-700">
+          <span className="text-sm text-zinc-200">
             第 {frameIndex + 1} / 共 {frameCount} 幀
           </span>
           <button
             type="button"
             disabled={frameIndex >= frameCount - 1}
             onClick={() => goToFrame(frameIndex + 1)}
-            className="rounded border border-stone-300 px-3 py-1 text-sm text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+            className="rounded border border-zinc-700 px-3 py-1 text-sm text-zinc-200 hover:bg-zinc-800 disabled:opacity-40"
           >
             下一幀
           </button>
-          <p className="text-xs text-stone-500">也可用滾輪切換幀</p>
+          <p className="text-xs text-zinc-400">也可用滾輪切換幀</p>
         </div>
       )}
 
       {wl && (
-        <div className="flex flex-wrap items-center gap-6 rounded-lg border border-stone-200 px-4 py-3">
-          <label className="flex items-center gap-2 text-sm text-stone-700">
+        <div className="flex flex-wrap items-center gap-6 rounded-lg border border-zinc-800 px-4 py-3">
+          <label className="flex items-center gap-2 text-sm text-zinc-200">
             窗寬
             <input
               aria-label="窗寬"
@@ -197,7 +197,7 @@ export function Viewer() {
             />
             <span className="w-16 tabular-nums">{Math.round(wl.width)}</span>
           </label>
-          <label className="flex items-center gap-2 text-sm text-stone-700">
+          <label className="flex items-center gap-2 text-sm text-zinc-200">
             窗位
             <input
               aria-label="窗位"
@@ -212,12 +212,12 @@ export function Viewer() {
             />
             <span className="w-16 tabular-nums">{Math.round(wl.level)}</span>
           </label>
-          <p className="text-xs text-stone-500">也可在影像上拖曳調整、右鍵拖曳縮放、滾輪縮放</p>
+          <p className="text-xs text-zinc-400">也可在影像上拖曳調整、右鍵拖曳縮放、滾輪縮放</p>
         </div>
       )}
 
       {error && (
-        <p role="alert" className="rounded bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p role="alert" className="rounded bg-red-950 px-4 py-3 text-sm text-red-300">
           {error}
         </p>
       )}

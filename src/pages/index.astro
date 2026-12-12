@@ -1,6 +1,6 @@
 ---
 import ThickPageLayout from '../layouts/ThickPageLayout.astro';
-import Content from '../content/tools/home.mdx';
+import { HomeDrop } from '../components/HomeDrop';
 import '../styles/global.css';
 
 const jsonLd = {
@@ -10,14 +10,112 @@ const jsonLd = {
   url: 'https://dicom-playground.chin0.com',
   description: '在瀏覽器裡看、查、匯出與產生 DICOM，檔案不離開瀏覽器。',
 };
+
+const tools = [
+  {
+    href: '/viewer',
+    icon: '◉',
+    no: '01',
+    title: 'Viewer',
+    desc: '瀏覽器直接看影像，調窗寬、多幀切換。',
+    tilt: '-rotate-1',
+  },
+  {
+    href: '/tags',
+    icon: '⌕',
+    no: '02',
+    title: '標籤檢視',
+    desc: '全部 tags 一目了然，搜尋 UID 快速定位。',
+    tilt: 'rotate-1',
+  },
+  {
+    href: '/snap',
+    icon: '⤓',
+    no: '03',
+    title: '截圖匯出',
+    desc: '當前畫面存成 PNG，貼到文件或 issue。',
+    tilt: '-rotate-1',
+  },
+  {
+    href: '/faker',
+    icon: '✚',
+    no: '04',
+    title: '假檔產生',
+    desc: '還沒有測試檔？先產一份假的再說。',
+    tilt: 'rotate-1',
+  },
+];
 ---
 
 <ThickPageLayout
   title="DICOM Playground — 線上 DICOM Viewer、標籤檢視與假檔產生"
   description="免安裝的瀏覽器 DICOM 工具箱：線上看 DICOM 影像、查標籤、匯出截圖、產生假 DICOM 測試檔。檔案只在本機處理，不上傳。"
-  heading="DICOM Playground"
-  intro="在瀏覽器裡看、查、匯出與產生 DICOM——拖入檔案即可使用，檔案不離開瀏覽器。"
+  layout="hero"
   jsonLd={jsonLd}
 >
-  <Content />
+  <section
+    class="px-4 pt-16 pb-4 text-center md:pt-24"
+    style="background:radial-gradient(760px 460px at 50% -8%, #1d3a1d, transparent 65%), radial-gradient(560px 380px at 88% 108%, #123324, transparent 60%)"
+  >
+    <h1 class="text-5xl font-black tracking-tight text-zinc-50 md:text-7xl">
+      DICOM，<span class="bg-gradient-to-r from-lime-300 to-amber-300 bg-clip-text text-transparent">輕鬆搞定。</span>
+    </h1>
+    <p class="mx-auto mt-5 max-w-2xl leading-relaxed text-zinc-400">
+      看影像、查標籤、匯出截圖、產生假檔 — 全在瀏覽器裡跑，檔案一步都不出本機。
+    </p>
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a
+        href="/viewer"
+        class="rounded-full bg-lime-400 px-7 py-3.5 font-bold text-stone-950 shadow-lg shadow-lime-400/20 transition hover:bg-lime-300"
+      >
+        ↑ 在 Viewer 開啟檔案
+      </a>
+      <a
+        href="/tags"
+        class="rounded-full border border-lime-400/40 px-6 py-3 font-bold text-lime-300 transition hover:bg-lime-400/10"
+      >
+        查標籤
+      </a>
+    </div>
+    <p class="mt-4 font-mono text-xs text-zinc-500">或直接把 .dcm 拖到頁面任意處 — 會在 Viewer 本機開啟</p>
+
+    <div class="mx-auto mt-16 grid max-w-5xl grid-cols-2 gap-3.5 text-left lg:grid-cols-4">
+      {
+        tools.map((tool) => (
+          <a
+            href={tool.href}
+            class:list={[
+              'group rounded-2xl border border-zinc-800 bg-white/5 p-6 backdrop-blur transition hover:rotate-0 hover:border-lime-400/60',
+              tool.tilt,
+            ]}
+          >
+            <span class="float-right font-mono text-[11px] text-zinc-600">{tool.no}</span>
+            <span class="text-3xl text-lime-300">{tool.icon}</span>
+            <span class="mt-4 block text-lg font-bold text-zinc-50">{tool.title}</span>
+            <span class="mt-1.5 block text-sm leading-relaxed text-zinc-400">{tool.desc}</span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <HomeDrop client:load />
+
+  <section class="mx-auto max-w-3xl px-4 pt-16 pb-6">
+    <article class="mdx-content">
+      <h2>常見問題</h2>
+      <details>
+        <summary>我拖入的 DICOM 檔案會被上傳嗎？</summary>
+        <p>不會。解析、解碼與渲染全部在你的瀏覽器內完成，伺服器只提供靜態網頁檔案。</p>
+      </details>
+      <details>
+        <summary>可以在手機或平板上用嗎？</summary>
+        <p>可以用支援 WASM 的現代瀏覽器操作；較大的影像檔建議在桌面瀏覽器處理，記憶體較充裕。</p>
+      </details>
+      <details>
+        <summary>產生的假 DICOM 可以用在臨床系統嗎？</summary>
+        <p>不可以。假 DICOM 標示為模擬資料，只用於軟體開發與測試流程驗證。</p>
+      </details>
+    </article>
+  </section>
 </ThickPageLayout>

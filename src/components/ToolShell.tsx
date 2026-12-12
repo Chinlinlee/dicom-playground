@@ -11,9 +11,9 @@ export function ToolShell({ title }: { title: string }) {
   return (
     <div className="flex flex-col gap-4">
       <FilePicker onFileChange={setFile} />
-      <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white text-center">
-        <p className="font-bold text-stone-700">{title}</p>
-        <p className="text-sm text-stone-500">
+      <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 text-center">
+        <p className="font-bold text-zinc-200">{title}</p>
+        <p className="text-sm text-zinc-400">
           {file
             ? `已選取 ${file.name}，工具功能建置中（檔案已可在工具頁之間沿用）。`
             : '選取檔案後，工具功能將在此顯示。'}

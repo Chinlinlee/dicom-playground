@@ -41,7 +41,7 @@ for (const { path, heading } of toolPages) {
 
 test('首頁含 JSON-LD 與 FAQ', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('DICOM Playground');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('DICOM，輕鬆搞定。');
   expect(await page.locator('details').count()).toBeGreaterThanOrEqual(2);
   const ldJson = await page.locator('script[type="application/ld+json"]').textContent();
   expect(ldJson).toContain('WebSite');

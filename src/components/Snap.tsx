@@ -4,10 +4,56 @@ import { parseDicomFile } from '../lib/dicom/parse';
 import { trackToolUse } from '../lib/analytics';
 import { createViewer, type ViewerHandle } from '../lib/cornerstone/init';
 import { applyWindowLevelToPixels, buildSnapFilename, isBlankPngData } from '../lib/cornerstone/export';
+import {
+  clampJpegQuality,
+  encodeImage,
+  JPEG_QUALITY_DEFAULT,
+  JPEG_QUALITY_MAX,
+  JPEG_QUALITY_MIN,
+  terminateEncodeWorker,
+  type ExportFormat,
+} from '../lib/snap/encode';
+import {
+  buildBatchItemName,
+  cancelPending,
+  createBatchQueue,
+  expandFrames,
+  formatExtension,
+  markDone,
+  markError,
+  markProcessing,
+  type BatchItem,
+  type BatchOutputFormat,
+  type FrameMode,
+} from '../lib/snap/batch';
+import { collectFilesFromEntries, dedupeFiles, type FileSystemEntryLike } from '../lib/snap/intake';
+import { Zip, ZipPassThrough } from 'fflate';
 
 interface Preview {
   url: string;
   filename: string;
+  format: ExportFormat;
+}
+
+function formatLabel(format: ExportFormat): string {
+  if (format === 'jpeg') return 'JPEG';
+  if (format === 'j2k') return 'J2K';
+  return 'PNG';
+}
+
+function batchStatusText(item: BatchItem): string {
+  switch (item.status) {
+    case 'processing':
+      return '處理中';
+    case 'done':
+      return '完成';
+    case 'error':
+      return `錯誤：${item.error ?? '未知錯誤'}`;
+    case 'cancelled':
+      return '已取消';
+    default:
+      return '待處理';
+  }
 }
 
 export function Snap() {
@@ -27,6 +73,31 @@ export function Snap() {
   const pickerRef = useRef<FilePickerHandle | null>(null);
   const dragCounterRef = useRef(0);
   const [dragActive, setDragActive] = useState(false);
+  const [singleFormat, setSingleFormat] = useState<ExportFormat>('png');
+  const [singleQuality, setSingleQuality] = useState(JPEG_QUALITY_DEFAULT);
+  const [batchFormat, setBatchFormat] = useState<BatchOutputFormat>('png');
+  const [batchQuality, setBatchQuality] = useState(JPEG_QUALITY_DEFAULT);
+  const [batchFrameMode, setBatchFrameMode] = useState<FrameMode>('all');
+  const [batchQueue, setBatchQueue] = useState<BatchItem[]>([]);
+  const [batchRunning, setBatchRunning] = useState(false);
+  const [batchFrameCounts, setBatchFrameCounts] = useState<Record<number, number>>({});
+  const [batchDownload, setBatchDownload] = useState<{ url: string } | null>(null);
+  const batchCancelRef = useRef(false);
+  const batchDownloadUrlRef = useRef<string | null>(null);
+
+  const clearBatchDownload = () => {
+    if (batchDownloadUrlRef.current) {
+      URL.revokeObjectURL(batchDownloadUrlRef.current);
+      batchDownloadUrlRef.current = null;
+    }
+    setBatchDownload(null);
+  };
+
+  const intakeBatch = (files: File[]) => {
+    clearBatchDownload();
+    setBatchFrameCounts({});
+    setBatchQueue(createBatchQueue(dedupeFiles(files)));
+  };
 
   useEffect(() => {
     fileRef.current = file;
@@ -72,6 +143,12 @@ export function Snap() {
 
     return () => {
       cancelled = true;
+      batchCancelRef.current = true;
+      terminateEncodeWorker();
+      if (batchDownloadUrlRef.current) {
+        URL.revokeObjectURL(batchDownloadUrlRef.current);
+        batchDownloadUrlRef.current = null;
+      }
       handleRef.current?.destroy();
       handleRef.current = null;
       if (previewUrlRef.current) {
@@ -140,10 +217,11 @@ export function Snap() {
     void handleRef.current?.setFrameIndex(clamped);
   };
 
-  const exportPng = async () => {
+  const exportImage = async () => {
     const handle = handleRef.current;
+    const label = formatLabel(singleFormat);
     if (!handle || !loaded) {
-      setError('尚未載入影像，無法匯出 PNG');
+      setError(`尚未載入影像，無法匯出 ${label}`);
       return;
     }
     setExporting(true);
@@ -158,28 +236,144 @@ export function Snap() {
         );
         return;
       }
-      const canvas = document.createElement('canvas');
-      canvas.width = frame.columns;
-      canvas.height = frame.rows;
-      const context = canvas.getContext('2d');
-      if (!context) throw new Error('無法建立畫布以匯出 PNG');
-      context.putImageData(new ImageData(new Uint8ClampedArray(rgba), frame.columns, frame.rows), 0, 0);
-      const blobPromise = Promise.withResolvers<Blob | null>();
-      canvas.toBlob(blobPromise.resolve, 'image/png');
-      const blob = await blobPromise.promise;
-      if (!blob) throw new Error('PNG 轉檔失敗：瀏覽器未產生圖檔');
+      const blob = await encodeImage(rgba, frame.columns, frame.rows, {
+        format: singleFormat,
+        jpegQuality: clampJpegQuality(singleQuality),
+      });
       const filename = buildSnapFilename({
         sopInstanceUid: sopInstanceUidRef.current,
         frameIndex: frame.frameIndex,
+        extension: formatExtension(singleFormat),
       });
       const url = URL.createObjectURL(blob);
       previewUrlRef.current = url;
-      setPreview({ url, filename });
+      setPreview({ url, filename, format: singleFormat });
     } catch (cause) {
-      console.error('PNG 匯出失敗', cause);
-      setError(`PNG 匯出失敗：${cause instanceof Error ? cause.message : String(cause)}`);
+      console.error(`${label} 匯出失敗`, cause);
+      setError(`${label} 匯出失敗：${cause instanceof Error ? cause.message : String(cause)}`);
     } finally {
       setExporting(false);
+    }
+  };
+
+  const cancelBatch = () => {
+    batchCancelRef.current = true;
+    terminateEncodeWorker();
+    setBatchQueue((prev) => cancelPending(prev));
+  };
+
+  const runBatch = async () => {
+    const handle = handleRef.current;
+    if (!handle || batchQueue.length === 0 || batchRunning) return;
+    const items = batchQueue;
+    batchCancelRef.current = false;
+    clearBatchDownload();
+    setBatchRunning(true);
+
+    const chunks: Uint8Array[] = [];
+    const finished = Promise.withResolvers<void>();
+    let zipError: Error | null = null;
+    const zip = new Zip((err, chunk, final) => {
+      if (err) {
+        zipError = err instanceof Error ? err : new Error(String(err));
+        finished.resolve();
+        return;
+      }
+      if (chunk) chunks.push(chunk);
+      if (final) finished.resolve();
+    });
+
+    let sequence = 0;
+    let successCount = 0;
+    try {
+      for (let i = 0; i < items.length; i += 1) {
+        if (batchCancelRef.current) break;
+        setBatchQueue((prev) => markProcessing(prev, i));
+        const nextFile = items[i].file;
+        try {
+          const summary = await parseDicomFile(nextFile);
+          const ts = summary.transferSyntax;
+          if (ts.status !== 'supported') {
+            const prefix =
+              ts.status === 'conditional'
+                ? '尚未支援（待實測）的 Transfer Syntax'
+                : '不支援的 Transfer Syntax';
+            throw new Error(
+              `${prefix}「${ts.uid ?? '未知'}」${ts.name}：${ts.reason ?? '不在支援清單'}`,
+            );
+          }
+          await handle.setFile(nextFile);
+          const frames = expandFrames(handle.getFrameCount(), batchFrameMode);
+          setBatchFrameCounts((prev) => ({ ...prev, [i]: handle.getFrameCount() }));
+          if (frames.length === 0) throw new Error('此 DICOM 沒有可匯出的影像幀');
+          for (const frameNumber of frames) {
+            if (batchCancelRef.current) break;
+            await handle.setFrameIndex(frameNumber - 1);
+            const frame = await handle.getCurrentFrame();
+            const rgba = applyWindowLevelToPixels({ ...frame, voiRange: frame.imageVoiRange });
+            if (isBlankPngData(rgba)) {
+              throw new Error(
+                '匯出結果全黑或全白，可能是窗寬窗位超出影像範圍，不提供此空白結果下載',
+              );
+            }
+            const blob = await encodeImage(rgba, frame.columns, frame.rows, {
+              format: batchFormat,
+              jpegQuality: clampJpegQuality(batchQuality),
+            });
+            sequence += 1;
+            const name = buildBatchItemName({
+              sequence,
+              sopInstanceUid: summary.sopInstanceUid,
+              frameNumber,
+              format: batchFormat,
+            });
+            const entry = new ZipPassThrough(name);
+            zip.add(entry);
+            entry.push(new Uint8Array(await blob.arrayBuffer()), true);
+            handle.purgeCache();
+          }
+          if (batchCancelRef.current) break;
+          setBatchQueue((prev) => markDone(prev, i));
+          successCount += 1;
+        } catch (cause) {
+          if (batchCancelRef.current) break;
+          const message = cause instanceof Error ? cause.message : String(cause);
+          setBatchQueue((prev) => markError(prev, i, message));
+        }
+        const yielded = Promise.withResolvers<void>();
+        setTimeout(yielded.resolve, 0);
+        await yielded.promise;
+      }
+
+      if (batchCancelRef.current) {
+        setBatchQueue((prev) =>
+          prev.map((item) =>
+            item.status === 'pending' || item.status === 'processing'
+              ? { ...item, status: 'cancelled' as const }
+              : item,
+          ),
+        );
+        zip.terminate();
+        terminateEncodeWorker();
+      } else if (successCount > 0) {
+        zip.end();
+        await finished.promise;
+        if (zipError) throw zipError;
+        const zipBlob = new Blob(chunks as BlobPart[], { type: 'application/zip' });
+        const url = URL.createObjectURL(zipBlob);
+        batchDownloadUrlRef.current = url;
+        setBatchDownload({ url });
+      } else {
+        zip.terminate();
+      }
+    } catch (cause) {
+      zip.terminate();
+      if (!batchCancelRef.current) {
+        setError(`批次匯出失敗：${cause instanceof Error ? cause.message : String(cause)}`);
+      }
+      if (batchCancelRef.current) terminateEncodeWorker();
+    } finally {
+      setBatchRunning(false);
     }
   };
 
@@ -207,11 +401,36 @@ export function Snap() {
     }
   };
 
-  const handleToolDrop = (event: React.DragEvent) => {
+  const handleToolDrop = async (event: React.DragEvent) => {
     if (!hasFiles(event)) return;
     event.preventDefault();
     dragCounterRef.current = 0;
     setDragActive(false);
+    try {
+      const entries: FileSystemEntryLike[] = [];
+      const items = event.dataTransfer.items;
+      for (let i = 0; i < items.length; i += 1) {
+        const entry = items[i].webkitGetAsEntry?.();
+        if (entry) {
+          // 瀏覽器 FileSystemEntry 與最小結構相容，型別上以未知轉型收斂
+          const likeEntry = entry as unknown as FileSystemEntryLike;
+          entries.push(likeEntry);
+        }
+      }
+      if (entries.length > 0) {
+        const hasDirectory = entries.some((entry) => entry.isDirectory);
+        const files = await collectFilesFromEntries(entries);
+        if (hasDirectory || files.length > 1) {
+          intakeBatch(files);
+          return;
+        }
+        if (files.length === 1) {
+          pickerRef.current?.acceptFile(files[0]);
+          return;
+        }
+      }
+    } catch {
+    }
     const dropped = event.dataTransfer.files?.[0];
     if (dropped) pickerRef.current?.acceptFile(dropped);
   };
@@ -259,15 +478,63 @@ export function Snap() {
         </div>
       )}
 
+      <div className="flex flex-wrap items-center gap-3 border border-term-border px-4 py-3">
+        <span className="text-sm font-bold text-zinc-100">單檔匯出格式</span>
+        <label className="flex items-center gap-1 text-sm text-zinc-200">
+          <input
+            type="radio"
+            name="snap-single-format"
+            data-testid="snap-single-format-png"
+            checked={singleFormat === 'png'}
+            onChange={() => setSingleFormat('png')}
+          />
+          PNG
+        </label>
+        <label className="flex items-center gap-1 text-sm text-zinc-200">
+          <input
+            type="radio"
+            name="snap-single-format"
+            data-testid="snap-single-format-jpeg"
+            checked={singleFormat === 'jpeg'}
+            onChange={() => setSingleFormat('jpeg')}
+          />
+          JPEG
+        </label>
+        <label className="flex items-center gap-1 text-sm text-zinc-200">
+          <input
+            type="radio"
+            name="snap-single-format"
+            data-testid="snap-single-format-j2k"
+            checked={singleFormat === 'j2k'}
+            onChange={() => setSingleFormat('j2k')}
+          />
+          J2K
+        </label>
+        {singleFormat === 'jpeg' && (
+          <label className="flex items-center gap-2 text-sm text-zinc-200">
+            JPEG 品質
+            <input
+              type="range"
+              data-testid="snap-single-quality"
+              min={JPEG_QUALITY_MIN}
+              max={JPEG_QUALITY_MAX}
+              value={singleQuality}
+              onChange={(event) => setSingleQuality(Number(event.target.value))}
+            />
+            <span>{singleQuality}</span>
+          </label>
+        )}
+      </div>
+
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
           data-testid="snap-export"
           disabled={!loaded || exporting}
-          onClick={() => void exportPng()}
+          onClick={() => void exportImage()}
           className="rounded bg-lime-400 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300 disabled:opacity-40"
         >
-          {exporting ? '匯出中…' : '匯出 PNG'}
+          {exporting ? '匯出中…' : `匯出 ${formatLabel(singleFormat)}`}
         </button>
         <p className="text-sm text-zinc-400">匯出會套用目前幀與窗寬窗位，先預覽確認再下載</p>
       </div>
@@ -285,22 +552,202 @@ export function Snap() {
       {preview && (
         <div className="flex flex-col gap-3 border border-term-border px-4 py-3">
           <p className="text-sm font-bold text-zinc-100">匯出預覽</p>
-          <img
-            data-testid="snap-preview"
-            src={preview.url}
-            alt="匯出的 PNG 預覽"
-            className="max-h-[320px] w-auto rounded bg-black object-contain"
-          />
+          {preview.format === 'j2k' ? (
+            <p data-testid="snap-j2k-note" className="text-sm text-zinc-300">
+              J2K 為裸 codestream，瀏覽器無法直接預覽，請直接下載圖檔。
+            </p>
+          ) : (
+            <img
+              data-testid="snap-preview"
+              src={preview.url}
+              alt={`匯出的 ${formatLabel(preview.format)} 預覽`}
+              className="max-h-[320px] w-auto rounded bg-black object-contain"
+            />
+          )}
           <a
             data-testid="snap-download"
             href={preview.url}
             download={preview.filename}
             className="w-fit rounded bg-lime-400 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300"
           >
-            下載 PNG（{preview.filename}）
+            下載 {formatLabel(preview.format)}（{preview.filename}）
           </a>
         </div>
       )}
+
+      <section className="flex flex-col gap-3 border border-term-border px-4 py-3">
+        <p className="text-sm font-bold text-zinc-100">批次轉檔</p>
+        <p className="text-xs text-zinc-400">
+          批次窗寬窗位使用各 DICOM 自身的 Window tag；批次只在本次頁面執行，不影響其他工具頁。
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-sm text-zinc-200">
+            多檔選取
+            <input
+              type="file"
+              data-testid="snap-batch-files"
+              multiple
+              disabled={batchRunning}
+              onChange={(event) => {
+                const files = Array.from(event.target.files ?? []);
+                if (files.length > 0) intakeBatch(files);
+                event.target.value = '';
+              }}
+            />
+          </label>
+          <label className="flex items-center gap-2 text-sm text-zinc-200">
+            資料夾選取
+            <input
+              type="file"
+              data-testid="snap-batch-folder"
+              disabled={batchRunning}
+              ref={(element) => {
+                if (element) element.setAttribute('webkitdirectory', '');
+              }}
+              onChange={(event) => {
+                const files = Array.from(event.target.files ?? []);
+                if (files.length > 0) intakeBatch(files);
+                event.target.value = '';
+              }}
+            />
+          </label>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-zinc-200">批次格式</span>
+          <label className="flex items-center gap-1 text-sm text-zinc-200">
+            <input
+              type="radio"
+              name="snap-batch-format"
+              data-testid="snap-batch-format-png"
+              checked={batchFormat === 'png'}
+              disabled={batchRunning}
+              onChange={() => setBatchFormat('png')}
+            />
+            PNG
+          </label>
+          <label className="flex items-center gap-1 text-sm text-zinc-200">
+            <input
+              type="radio"
+              name="snap-batch-format"
+              data-testid="snap-batch-format-jpeg"
+              checked={batchFormat === 'jpeg'}
+              disabled={batchRunning}
+              onChange={() => setBatchFormat('jpeg')}
+            />
+            JPEG
+          </label>
+          <label className="flex items-center gap-1 text-sm text-zinc-200">
+            <input
+              type="radio"
+              name="snap-batch-format"
+              data-testid="snap-batch-format-j2k"
+              checked={batchFormat === 'j2k'}
+              disabled={batchRunning}
+              onChange={() => setBatchFormat('j2k')}
+            />
+            J2K
+          </label>
+          {batchFormat === 'jpeg' && (
+            <label className="flex items-center gap-2 text-sm text-zinc-200">
+              JPEG 品質
+              <input
+                type="range"
+                data-testid="snap-batch-quality"
+                min={JPEG_QUALITY_MIN}
+                max={JPEG_QUALITY_MAX}
+                value={batchQuality}
+                disabled={batchRunning}
+                onChange={(event) => setBatchQuality(Number(event.target.value))}
+              />
+              <span>{batchQuality}</span>
+            </label>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-zinc-200">幀範圍</span>
+          <label className="flex items-center gap-1 text-sm text-zinc-200">
+            <input
+              type="radio"
+              name="snap-batch-frames"
+              data-testid="snap-batch-frames-all"
+              checked={batchFrameMode === 'all'}
+              disabled={batchRunning}
+              onChange={() => setBatchFrameMode('all')}
+            />
+            全部幀
+          </label>
+          <label className="flex items-center gap-1 text-sm text-zinc-200">
+            <input
+              type="radio"
+              name="snap-batch-frames"
+              data-testid="snap-batch-frames-first"
+              checked={batchFrameMode === 'first'}
+              disabled={batchRunning}
+              onChange={() => setBatchFrameMode('first')}
+            />
+            只轉首幀
+          </label>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            data-testid="snap-batch-start"
+            disabled={batchQueue.length === 0 || batchRunning}
+            onClick={() => void runBatch()}
+            className="rounded bg-lime-400 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300 disabled:opacity-40"
+          >
+            {batchRunning ? '批次處理中…' : '開始批次轉檔'}
+          </button>
+          {batchRunning && (
+            <button
+              type="button"
+              data-testid="snap-batch-cancel"
+              onClick={cancelBatch}
+              className="rounded border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+            >
+              取消批次
+            </button>
+          )}
+          {batchQueue.length > 0 && (
+            <p data-testid="snap-batch-progress" className="text-sm text-zinc-300">
+              已完成 {batchQueue.filter((item) => item.status === 'done').length} /{' '}
+              {batchQueue.length}
+            </p>
+          )}
+        </div>
+
+        {batchQueue.length > 0 && (
+          <ul className="flex flex-col gap-2">
+            {batchQueue.map((item, index) => (
+              <li
+                key={index}
+                data-testid={`snap-batch-item-${index}`}
+                className="flex flex-wrap items-center gap-3 border border-term-border px-3 py-2 text-sm text-zinc-200"
+              >
+                <span>{item.file.name}</span>
+                <span data-testid={`snap-batch-status-${index}`}>{batchStatusText(item)}</span>
+                {batchFrameCounts[index] !== undefined && (
+                  <span className="text-xs text-zinc-400">共 {batchFrameCounts[index]} 幀</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {batchDownload && (
+          <a
+            data-testid="snap-batch-download"
+            href={batchDownload.url}
+            download="dicom-snap-batch.zip"
+            className="w-fit rounded bg-lime-400 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300"
+          >
+            下載批次 ZIP（dicom-snap-batch.zip）
+          </a>
+        )}
+      </section>
 
       {error && (
         <p role="alert" className="rounded bg-red-950 px-4 py-3 text-sm text-red-300">

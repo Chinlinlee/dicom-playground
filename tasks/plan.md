@@ -2,7 +2,7 @@
 
 Source spec: `docs/spec/SPEC-dicom-playground.md`（approved）
 Capability map: `docs/spec/capability-map.md`
-Task list target: `tasks/todo.md`（完整 acceptance criteria / verification / files 在該檔）
+Task list target: GitHub Issues（完整 acceptance criteria / verification / files 在各 issue，見下方索引；規則見 `AGENTS.md`）
 
 ## Overview
 
@@ -16,49 +16,51 @@ Task list target: `tasks/todo.md`（完整 acceptance criteria / verification / 
 - 依賴方向底向上建：`site-shell` + `dicom-core` 先行，工具模組接上同一底座；`snap` 依賴 `viewer`，`faker` 只依賴 `dicom-core` 與 Viewer 解碼結果驗收
 - 高風險先行：fixture 產生管線與 HTJ2K/COOP-COEP spike 排在工具完成度驗收之前，避免格式宣稱在最後才爆掉
 
-## Task List（索引，詳細內容見 tasks/todo.md）
+## Task List（GitHub Issues 索引）
+
+任務一律以 GitHub Issues 追蹤（見 `AGENTS.md`），本段只保留編號索引，不重複任務內容。原 `tasks/todo.md` 的 14 任務＋4 checkpoint 已遷移至 Issues #1–#18，遷移後 todo.md 刪除。
 
 ### Phase A: Foundation（site-shell + dicom-core）
 
-- [ ] Task 1: Scaffold 與工具鏈（pnpm、Astro、TS、Tailwind、Vitest、Playwright）
-- [ ] Task 2: site-shell 五路由 thick page 版型、MDX 內容、SEO/JSON-LD/sitemap/robots、`/en` 預留
-- [ ] Task 3: dicom-core 解析與 transfer syntax 偵測/支援判定（含 unit tests）
-- [ ] Task 4: IndexedDB 檔案沿用與共用上傳/更換/清除元件
+- [Task 1](https://github.com/Chinlinlee/dicom-playground/issues/1): Scaffold 與工具鏈
+- [Task 2](https://github.com/Chinlinlee/dicom-playground/issues/2): site-shell 五路由與 thick page 版型
+- [Task 3](https://github.com/Chinlinlee/dicom-playground/issues/3): dicom-core 解析與 transfer syntax 判定
+- [Task 4](https://github.com/Chinlinlee/dicom-playground/issues/4): IndexedDB 檔案沿用與共用上傳元件
 
-### Checkpoint A（Tasks 1–4）
+### Checkpoint A
 
-- [ ] Build 成功、unit tests 通過、五頁無 JS 可讀 HTML 斷言通過、人工審核
+- [Checkpoint A](https://github.com/Chinlinlee/dicom-playground/issues/5): Tasks 1–4 驗收
 
 ### Phase B: Viewer 與格式驗證（高風險）
 
-- [ ] Task 5: 測試影像管線（基底影像＋本機轉檔、來源登記 wiki、MPEG 負面 fixture）
-- [ ] Task 6: Viewer 垂直切片（Cornerstone 初始化、uncompressed 渲染、窗寬窗位、縮放）
-- [ ] Task 7: Viewer 完整化（多幀、lazily codec、§4 格式矩陣 e2e、不支援錯誤訊息）
-- [ ] Task 8: HTJ2K 與 COOP/COEP spike（實測定案、回寫 PRD §4 與 spec）
+- [Task 5](https://github.com/Chinlinlee/dicom-playground/issues/6): 測試影像管線
+- [Task 6](https://github.com/Chinlinlee/dicom-playground/issues/7): Viewer 垂直切片
+- [Task 7](https://github.com/Chinlinlee/dicom-playground/issues/8): Viewer 完整化與格式矩陣
+- [Task 8](https://github.com/Chinlinlee/dicom-playground/issues/9): HTJ2K 與 COOP/COEP spike
 
-### Checkpoint B（Tasks 5–8）
+### Checkpoint B
 
-- [ ] 格式矩陣逐項實測結果有fixture佐證、HTJ2K/標頭結論有紀錄、人工審核
+- [Checkpoint B](https://github.com/Chinlinlee/dicom-playground/issues/10): Tasks 5–8 驗收
 
 ### Phase C: 其餘工具（可平行）
 
-- [ ] Task 9: Tag Inspector（列表、搜尋、複製、關鍵欄位突出）
-- [ ] Task 10: Snap（viewport PNG 匯出、預覽非空檢查、檔名去敏感化）
-- [ ] Task 11: Faker 產生核心（三像素來源、JPEG Baseline、上傳一圖一 Instance、unit tests）
-- [ ] Task 12: Faker UI（表單、圖片排序、zip 下載、丟回 Viewer 閉環）
+- [Task 9](https://github.com/Chinlinlee/dicom-playground/issues/11): Tag Inspector
+- [Task 10](https://github.com/Chinlinlee/dicom-playground/issues/12): Snap
+- [Task 11](https://github.com/Chinlinlee/dicom-playground/issues/13): Faker 產生核心
+- [Task 12](https://github.com/Chinlinlee/dicom-playground/issues/14): Faker UI 與 zip 下載
 
-### Checkpoint C（Tasks 9–12）
+### Checkpoint C
 
-- [ ] 每工具 e2e 一條流程通過、人工審核
+- [Checkpoint C](https://github.com/Chinlinlee/dicom-playground/issues/15): Tasks 9–12 驗收
 
 ### Phase D: 部署與收尾
 
-- [ ] Task 13: k3s 靜態部署（`dicom-playground.chin0.com`）＋GoatCounter 容器與事件接線
-- [ ] Task 14: 個人品牌頁 CTA 更新（品牌頁 repo，供連到工具站）
+- [Task 13](https://github.com/Chinlinlee/dicom-playground/issues/16): k3s 部署與 GoatCounter
+- [Task 14](https://github.com/Chinlinlee/dicom-playground/issues/17): 品牌頁 CTA 更新
 
 ### Checkpoint: Complete
 
-- [ ] Spec Success Criteria 逐條驗收、文件（test-fixtures wiki）齊全、人工審核後上線
+- [Checkpoint Complete](https://github.com/Chinlinlee/dicom-playground/issues/18): Spec Success Criteria 全驗收
 
 ## Risks and Mitigations
 

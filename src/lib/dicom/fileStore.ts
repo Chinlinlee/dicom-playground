@@ -104,6 +104,20 @@ export async function loadCurrentFile(): Promise<StoredFile | null> {
   }
 }
 
+/** 跨工具頁檔案變更事件：layout 的 session 面板據此同步顯示目前檔案。 */
+export const CURRENT_FILE_EVENT = 'dicom-playground:current-file';
+
+export interface CurrentFileEventDetail {
+  name: string;
+  size: number;
+}
+
+export function emitCurrentFileChange(file: { name: string; size: number } | null): void {
+  globalThis.dispatchEvent(
+    new CustomEvent<CurrentFileEventDetail | null>(CURRENT_FILE_EVENT, { detail: file }),
+  );
+}
+
 export async function clearCurrentFile(): Promise<void> {
   const db = await openDb();
   try {

@@ -1,17 +1,16 @@
-# Traefik HTTPRoute 範例：把 dicom-playground.chin0.com 轉發到 host 上的 systemd 靜態伺服器。
-# 注意：Gateway 的 name/namespace 依叢集實際 Gateway API 設定調整（parentRefs）。
+# 與實機一致：HTTPRoute 在 default namespace，parent Gateway 為 default/main，
+# 後端轉發到 dicom-playground-host Service（host 上的 systemd python http.server）。
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: dicom-playground
-  namespace: dicom-playground
+  namespace: default
 spec:
   parentRefs:
-    - name: traefik-gateway
-      namespace: kube-system
+    - name: main
   hostnames:
     - dicom-playground.chin0.com
   rules:
     - backendRefs:
         - name: dicom-playground-host
-          port: 4323
+          port: 4325

@@ -1,22 +1,13 @@
-# host 靜態伺服器（systemd，bind 127.0.0.1:4323）在同一節點上，
-# 以 Endpoints 將其註冊為叢集內 Service 供 Traefik HTTPRoute 轉發。
+# 指向 host 上 systemd 靜態伺服器（10.42.0.1:4325）的 Service（default namespace，
+# 與實機 dicom-playground-host 一致）。
 apiVersion: v1
 kind: Service
 metadata:
   name: dicom-playground-host
-  namespace: dicom-playground
+  namespace: default
 spec:
   ports:
-    - port: 4323
-      targetPort: 4323
----
-apiVersion: v1
-kind: Endpoints
-metadata:
-  name: dicom-playground-host
-  namespace: dicom-playground
-subsets:
-  - addresses:
-      - ip: 127.0.0.1
-    ports:
-      - port: 4323
+    - port: 4325
+      protocol: TCP
+      targetPort: 4325
+  type: ClusterIP

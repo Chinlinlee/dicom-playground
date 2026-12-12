@@ -19,6 +19,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: goatcounter
+                name: counter
                 port:
                   number: 8081

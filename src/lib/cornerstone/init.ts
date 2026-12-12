@@ -2,12 +2,26 @@
 // 動態 import 例外：static import 會在 SSG/build 圖中執行瀏覽器專屬模組（window/WebGL），
 // 且無法達成 codec 依格式 lazily 載入（spec Code Style 明定 client 動態載入）。
 
+/** Snap 匯出用的當前幀像素（純資料，無 DOM/GL 依賴）。 */
+export interface CurrentFrame {
+  pixels: ArrayLike<number>;
+  rows: number;
+  columns: number;
+  samplesPerPixel: number;
+  photometricMonochrome1: boolean;
+  voiRange: { lower: number; upper: number } | null;
+  rescaleSlope: number;
+  rescaleIntercept: number;
+  frameIndex: number;
+}
+
 export interface ViewerHandle {
   setFile: (file: File) => Promise<void>;
   setWindowLevel: (width: number, level: number) => void;
   getWindowLevel: () => { width: number; level: number } | null;
   getFrameCount: () => number;
   setFrameIndex: (index: number) => Promise<void>;
+  getCurrentFrame: () => Promise<CurrentFrame>;
   onWindowLevelChange: ((wl: { width: number; level: number }) => void) | null;
   destroy: () => void;
 }
@@ -90,10 +104,14 @@ export async function createViewer(element: HTMLDivElement): Promise<ViewerHandl
     setImageIdIndex: (index: number) => Promise<string>;
     setProperties: (props: { voiRange: { lower: number; upper: number } }) => void;
     getProperties: () => { voiRange?: { lower: number; upper: number } };
+    getCurrentImageId?: (index?: number) => string;
+    getCurrentImageIdIndex?: () => number;
     render: () => void;
   };
 
   let frameCount = 1;
+  let currentImageIds: string[] = [];
+  let currentFrameIndex = 0;
   let currentObjectUrl: string | null = null;
   let destroyed = false;
 
@@ -131,6 +149,8 @@ export async function createViewer(element: HTMLDivElement): Promise<ViewerHandl
       currentObjectUrl = objectUrl;
 
       frameCount = imageIds.length;
+      currentImageIds = imageIds;
+      currentFrameIndex = 0;
       await viewport.setStack(imageIds, 0);
       viewport.render();
       handle.onWindowLevelChange?.(handle.getWindowLevel() ?? { width: 0, level: 0 });
@@ -151,7 +171,68 @@ export async function createViewer(element: HTMLDivElement): Promise<ViewerHandl
     async setFrameIndex(index: number): Promise<void> {
       if (destroyed || frameCount <= 1) return;
       const clamped = Math.min(Math.max(index, 0), frameCount - 1);
+      currentFrameIndex = clamped;
       await viewport.setImageIdIndex(clamped);
+    },
+
+    async getCurrentFrame(): Promise<CurrentFrame> {
+      if (destroyed) throw new Error('Viewer 已銷毀，無法匯出當前幀');
+      // StackScrollTool 滾輪切幀不會經 setFrameIndex，優先以 viewport 實際狀態為準
+      const viewportIndex = viewport.getCurrentImageIdIndex?.();
+      if (typeof viewportIndex === 'number' && Number.isFinite(viewportIndex)) {
+        currentFrameIndex = Math.min(Math.max(Math.trunc(viewportIndex), 0), Math.max(frameCount - 1, 0));
+      }
+      const imageId =
+        viewport.getCurrentImageId?.() ?? currentImageIds[currentFrameIndex] ?? currentImageIds[0];
+      if (!imageId) throw new Error('尚未載入影像，無法匯出當前幀');
+
+      const image = (await core.imageLoader.loadAndCacheImage(imageId)) as unknown as {
+        getPixelData: () => ArrayLike<number>;
+        rows: number;
+        columns: number;
+        numberOfComponents?: number;
+        color?: boolean;
+        photometricInterpretation?: string;
+        slope?: number;
+        intercept?: number;
+        windowWidth?: number | number[];
+        windowCenter?: number | number[];
+        imageFrame?: {
+          samplesPerPixel?: number;
+          photometricInterpretation?: string;
+          rows?: number;
+          columns?: number;
+        };
+      };
+
+      const { voiRange } = viewport.getProperties();
+      let resolvedVoiRange: { lower: number; upper: number } | null = voiRange ?? null;
+      if (!resolvedVoiRange) {
+        const widthRaw = Array.isArray(image.windowWidth) ? image.windowWidth[0] : image.windowWidth;
+        const centerRaw = Array.isArray(image.windowCenter) ? image.windowCenter[0] : image.windowCenter;
+        if (typeof widthRaw === 'number' && typeof centerRaw === 'number' && widthRaw > 0) {
+          resolvedVoiRange = { lower: centerRaw - widthRaw / 2, upper: centerRaw + widthRaw / 2 };
+        }
+      }
+
+      const photometric = (
+        image.photometricInterpretation ??
+        image.imageFrame?.photometricInterpretation ??
+        ''
+      ).toUpperCase();
+
+      return {
+        pixels: image.getPixelData(),
+        rows: image.rows ?? image.imageFrame?.rows ?? 0,
+        columns: image.columns ?? image.imageFrame?.columns ?? 0,
+        samplesPerPixel:
+          image.imageFrame?.samplesPerPixel ?? image.numberOfComponents ?? (image.color ? 3 : 1),
+        photometricMonochrome1: photometric === 'MONOCHROME1',
+        voiRange: resolvedVoiRange,
+        rescaleSlope: image.slope ?? 1,
+        rescaleIntercept: image.intercept ?? 0,
+        frameIndex: currentFrameIndex,
+      };
     },
 
     getWindowLevel(): { width: number; level: number } | null {

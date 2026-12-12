@@ -1,6 +1,6 @@
 ---
 import ThickPageLayout from '../layouts/ThickPageLayout.astro';
-import { ToolShell } from '../components/ToolShell';
+import { Snap } from '../components/Snap';
 import Content from '../content/tools/snap.mdx';
 import '../styles/global.css';
 
@@ -23,6 +23,6 @@ const jsonLd = {
   intro="選定幀與窗寬窗位後一鍵匯出 PNG，方便貼到文件與 issue。"
   jsonLd={jsonLd}
 >
-  <ToolShell slot="tool" title="截圖匯出" client:only="react" />
+  <Snap slot="tool" client:only="react" />
   <Content />
 </ThickPageLayout>

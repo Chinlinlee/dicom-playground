@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FilePicker } from './FilePicker';
+import { FilePicker, type FilePickerHandle } from './FilePicker';
 import { parseDicomFile } from '../lib/dicom/parse';
-import { emitCurrentFileChange, saveCurrentFile } from '../lib/dicom/fileStore';
+import { emitCurrentFileChange } from '../lib/dicom/fileStore';
 import { createViewer, type ViewerHandle } from '../lib/cornerstone/init';
 import { trackToolUse } from '../lib/analytics';
 
@@ -22,6 +22,9 @@ export function Viewer() {
   const [frameCount, setFrameCount] = useState(1);
   const [frameIndex, setFrameIndex] = useState(0);
   const [railTarget, setRailTarget] = useState<HTMLElement | null>(null);
+  const pickerRef = useRef<FilePickerHandle | null>(null);
+  const dragCounterRef = useRef(0);
+  const [dragActive, setDragActive] = useState(false);
 
   useEffect(() => {
     fileRef.current = file;
@@ -126,12 +129,8 @@ export function Viewer() {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const buffer = await response.arrayBuffer();
       const sampleFile = new File([buffer], 'sample.dcm', { type: 'application/dicom' });
-      try {
-        await saveCurrentFile(sampleFile);
-      } catch {
-        // 範例仍在本頁顯示；儲存失敗不阻擋試用
-      }
-      handleFileChange(sampleFile);
+      // 走 FilePicker.acceptFile 同步目前檔案/儲存/事件；儲存失敗由 FilePicker 提示，不阻擋本頁顯示
+      pickerRef.current?.acceptFile(sampleFile);
     } catch (cause) {
       setError(`範例影像載入失敗：${cause instanceof Error ? cause.message : String(cause)}`);
     }
@@ -148,19 +147,63 @@ export function Viewer() {
     handleRef.current?.setWindowLevel(next.width, next.level);
   };
 
+  // 工具操作區拖放：僅 Files 拖曳觸發，計數避免子元素進出造成閃爍（仿 HomeDrop）
+  const hasFiles = (event: React.DragEvent) => event.dataTransfer.types.includes('Files');
+
+  const handleToolDragEnter = (event: React.DragEvent) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dragCounterRef.current += 1;
+    setDragActive(true);
+  };
+
+  const handleToolDragOver = (event: React.DragEvent) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+  };
+
+  const handleToolDragLeave = (event: React.DragEvent) => {
+    if (!hasFiles(event)) return;
+    dragCounterRef.current -= 1;
+    if (dragCounterRef.current <= 0) {
+      dragCounterRef.current = 0;
+      setDragActive(false);
+    }
+  };
+
+  const handleToolDrop = (event: React.DragEvent) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dragCounterRef.current = 0;
+    setDragActive(false);
+    const dropped = event.dataTransfer.files?.[0];
+    if (dropped) pickerRef.current?.acceptFile(dropped);
+  };
+
   return (
-    <div className="flex h-full flex-col gap-4">
-      <FilePicker onFileChange={handleFileChange} />
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => void loadSample()}
-          className="rounded bg-lime-400 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300"
-        >
-          載入範例影像
-        </button>
-        <p className="text-sm text-zinc-400">沒有檔案時可先看範例（去識別化 CT）</p>
-      </div>
+    <div
+      className={`flex h-full flex-col gap-4 rounded-lg border-2 border-dashed transition-colors ${
+        dragActive ? 'border-lime-400 bg-lime-400/10' : 'border-transparent'
+      }`}
+      onDragEnter={handleToolDragEnter}
+      onDragOver={handleToolDragOver}
+      onDragLeave={handleToolDragLeave}
+      onDrop={handleToolDrop}
+    >
+      <FilePicker
+        ref={pickerRef}
+        variant="toolbar"
+        onFileChange={handleFileChange}
+        actions={
+          <button
+            type="button"
+            onClick={() => void loadSample()}
+            className="rounded bg-lime-400 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300"
+          >
+            載入範例檔案
+          </button>
+        }
+      />
 
       {/* 影像 viewport：Cornerstone canvas 原樣顯示像素，禁止任何覆蓋層/濾鏡/噪點疊加 */}
       <div

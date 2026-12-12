@@ -149,7 +149,7 @@ export function Viewer() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex h-full flex-col gap-4">
       <FilePicker onFileChange={handleFileChange} />
       <div className="flex items-center gap-3">
         <button
@@ -166,7 +166,7 @@ export function Viewer() {
       <div
         ref={viewportRef}
         data-testid="viewer-viewport"
-        className="h-[420px] w-full overflow-hidden bg-black"
+        className="h-[420px] w-full overflow-hidden bg-black lg:h-auto lg:min-h-[300px] lg:flex-1"
       />
 
       {frameCount > 1 && (

@@ -17,6 +17,8 @@ export function Viewer() {
   const [error, setError] = useState<string | null>(null);
   const [wl, setWl] = useState<WindowLevel | null>(null);
   const [maxWidth, setMaxWidth] = useState(4096);
+  const [frameCount, setFrameCount] = useState(1);
+  const [frameIndex, setFrameIndex] = useState(0);
 
   useEffect(() => {
     fileRef.current = file;
@@ -70,14 +72,20 @@ export function Viewer() {
     }
     const ts = summary.transferSyntax;
     if (ts.status !== 'supported') {
+      const prefix =
+        ts.status === 'conditional' ? '尚未支援（待實測）的 Transfer Syntax' : '不支援的 Transfer Syntax';
       setError(
-        `不支援的 Transfer Syntax「${ts.uid ?? '未知'}」${ts.name}：${ts.reason ?? '不在支援清單'}`,
+        `${prefix}「${ts.uid ?? '未知'}」${ts.name}：${ts.reason ?? '不在支援清單'}`,
       );
       setWl(null);
+      setFrameCount(1);
+      setFrameIndex(0);
       return;
     }
     try {
       await handle.setFile(nextFile);
+      setFrameCount(handle.getFrameCount());
+      setFrameIndex(0);
     } catch (cause) {
       console.error('影像顯示失敗', cause);
       setError(`影像顯示失敗：${cause instanceof Error ? cause.message : String(cause)}`);
@@ -92,6 +100,8 @@ export function Viewer() {
     if (!nextFile) {
       setWl(null);
       setError(null);
+      setFrameCount(1);
+      setFrameIndex(0);
     }
   };
 
@@ -110,6 +120,12 @@ export function Viewer() {
     } catch (cause) {
       setError(`範例影像載入失敗：${cause instanceof Error ? cause.message : String(cause)}`);
     }
+  };
+
+  const goToFrame = (index: number) => {
+    const clamped = Math.min(Math.max(index, 0), frameCount - 1);
+    setFrameIndex(clamped);
+    void handleRef.current?.setFrameIndex(clamped);
   };
 
   const applyWindowLevel = (next: WindowLevel) => {
@@ -136,6 +152,31 @@ export function Viewer() {
         data-testid="viewer-viewport"
         className="h-[420px] w-full overflow-hidden rounded-lg bg-black"
       />
+
+      {frameCount > 1 && (
+        <div className="flex items-center gap-3 rounded-lg border border-stone-200 px-4 py-3">
+          <button
+            type="button"
+            disabled={frameIndex <= 0}
+            onClick={() => goToFrame(frameIndex - 1)}
+            className="rounded border border-stone-300 px-3 py-1 text-sm text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+          >
+            上一幀
+          </button>
+          <span className="text-sm text-stone-700">
+            第 {frameIndex + 1} / 共 {frameCount} 幀
+          </span>
+          <button
+            type="button"
+            disabled={frameIndex >= frameCount - 1}
+            onClick={() => goToFrame(frameIndex + 1)}
+            className="rounded border border-stone-300 px-3 py-1 text-sm text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+          >
+            下一幀
+          </button>
+          <p className="text-xs text-stone-500">也可用滾輪切換幀</p>
+        </div>
+      )}
 
       {wl && (
         <div className="flex flex-wrap items-center gap-6 rounded-lg border border-stone-200 px-4 py-3">

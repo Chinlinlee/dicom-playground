@@ -6,6 +6,8 @@ export interface ViewerHandle {
   setFile: (file: File) => Promise<void>;
   setWindowLevel: (width: number, level: number) => void;
   getWindowLevel: () => { width: number; level: number } | null;
+  getFrameCount: () => number;
+  setFrameIndex: (index: number) => Promise<void>;
   onWindowLevelChange: ((wl: { width: number; level: number }) => void) | null;
   destroy: () => void;
 }
@@ -85,11 +87,13 @@ export async function createViewer(element: HTMLDivElement): Promise<ViewerHandl
 
   const viewport = engine.getViewport(VIEWPORT_ID) as unknown as {
     setStack: (imageIds: string[], index?: number) => Promise<string>;
+    setImageIdIndex: (index: number) => Promise<string>;
     setProperties: (props: { voiRange: { lower: number; upper: number } }) => void;
     getProperties: () => { voiRange?: { lower: number; upper: number } };
     render: () => void;
   };
 
+  let frameCount = 1;
   let currentObjectUrl: string | null = null;
   let destroyed = false;
 
@@ -126,6 +130,7 @@ export async function createViewer(element: HTMLDivElement): Promise<ViewerHandl
       }
       currentObjectUrl = objectUrl;
 
+      frameCount = imageIds.length;
       await viewport.setStack(imageIds, 0);
       viewport.render();
       handle.onWindowLevelChange?.(handle.getWindowLevel() ?? { width: 0, level: 0 });
@@ -137,6 +142,16 @@ export async function createViewer(element: HTMLDivElement): Promise<ViewerHandl
         voiRange: { lower: level - width / 2, upper: level + width / 2 },
       });
       viewport.render();
+    },
+
+    getFrameCount(): number {
+      return frameCount;
+    },
+
+    async setFrameIndex(index: number): Promise<void> {
+      if (destroyed || frameCount <= 1) return;
+      const clamped = Math.min(Math.max(index, 0), frameCount - 1);
+      await viewport.setImageIdIndex(clamped);
     },
 
     getWindowLevel(): { width: number; level: number } | null {

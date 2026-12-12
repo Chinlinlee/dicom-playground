@@ -23,6 +23,13 @@ describe('tests/fixtures 影像分類（Task 5 產出）', () => {
     expect(summary.modality).not.toBeNull();
   });
 
+  it('ct-multiframe-3.dcm 解析幀數為 3', () => {
+    const bytes = readFileSync(join(process.cwd(), 'tests/fixtures/ct-multiframe-3.dcm'));
+    const summary = parseDicom(bytes);
+    expect(summary.numberOfFrames).toBe(3);
+    expect(summary.transferSyntaxUid).toBe('1.2.840.10008.1.2.1');
+  });
+
   it('全部 fixture 已去識別化（無原始 PatientName/固定 PatientID）', () => {
     for (const { file } of EXPECTED) {
       const bytes = readFileSync(join(process.cwd(), 'tests/fixtures', file));

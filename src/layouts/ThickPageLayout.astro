@@ -22,6 +22,7 @@ const tools: ToolLink[] = [
   { href: '/faker', label: '假 DICOM 產生器' },
 ];
 const currentPath = Astro.url.pathname;
+const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefined;
 ---
 
 <html lang="zh-Hant">
@@ -37,6 +38,11 @@ const currentPath = Astro.url.pathname;
     <meta property="og:url" content={Astro.url} />
     <meta name="twitter:card" content="summary" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    {
+      goatCounterUrl && (
+        <script data-goatcounter={goatCounterUrl} async src="//gc.zgo.at/count.js" />
+      )
+    }
   </head>
   <body class="min-h-screen bg-white text-stone-800 antialiased">
     <header class="border-b border-stone-200">

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { trackToolUse } from '../lib/analytics';
 import { FilePicker } from './FilePicker';
 import { DicomParseError } from '../lib/dicom/parse';
 import { extractTagsFromFile, type DicomTagList, type DicomTagRow } from '../lib/dicom/tags';
@@ -71,7 +72,10 @@ export function TagInspector() {
     (async () => {
       try {
         const result = await extractTagsFromFile(file);
-        if (!cancelled) setTagList(result);
+        if (!cancelled) {
+          setTagList(result);
+          trackToolUse('tags', result.transferSyntax.category);
+        }
       } catch (cause) {
         if (cancelled) return;
         const reason =

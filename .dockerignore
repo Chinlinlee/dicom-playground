@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.astro
+coverage
+test-results
+playwright-report
+docs/evidence
+dicom-playground-PRD.md
+.env
+.env.*
+!.env.example

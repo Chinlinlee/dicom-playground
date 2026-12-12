@@ -12,6 +12,7 @@ import {
   type EncodedFrame,
 } from '../lib/faker/encode';
 import { FRAME_HEIGHT, FRAME_WIDTH, makeNoisePixels, makeShapePixels } from '../lib/faker/pixels';
+import { trackToolUse } from '../lib/analytics';
 
 type PixelSource = 'graphics' | 'noise' | 'upload';
 
@@ -145,6 +146,7 @@ export function Faker() {
       }
 
       const instances = await generateFakerInstances(structure, provider);
+      trackToolUse('faker', 'jpeg');
       const zip = buildFakerZip(instances);
       if (resultUrlRef.current) URL.revokeObjectURL(resultUrlRef.current);
       const url = URL.createObjectURL(new Blob([zip], { type: 'application/zip' }));

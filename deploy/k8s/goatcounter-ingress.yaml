@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: goatcounter
+  namespace: dicom-playground
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - counter.chin0.com
+      secretName: goatcounter-tls
+  rules:
+    - host: counter.chin0.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: goatcounter
+                port:
+                  number: 8081

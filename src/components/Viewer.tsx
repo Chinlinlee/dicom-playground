@@ -3,6 +3,7 @@ import { FilePicker } from './FilePicker';
 import { parseDicomFile } from '../lib/dicom/parse';
 import { saveCurrentFile } from '../lib/dicom/fileStore';
 import { createViewer, type ViewerHandle } from '../lib/cornerstone/init';
+import { trackToolUse } from '../lib/analytics';
 
 interface WindowLevel {
   width: number;
@@ -84,6 +85,7 @@ export function Viewer() {
     }
     try {
       await handle.setFile(nextFile);
+      trackToolUse('viewer', ts.category);
       setFrameCount(handle.getFrameCount());
       setFrameIndex(0);
     } catch (cause) {

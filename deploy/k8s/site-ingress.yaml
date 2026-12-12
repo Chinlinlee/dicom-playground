@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dicom-playground
+  namespace: dicom-playground
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - dicom-playground.chin0.com
+      secretName: dicom-playground-tls
+  rules:
+    - host: dicom-playground.chin0.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: dicom-playground
+                port:
+                  number: 80

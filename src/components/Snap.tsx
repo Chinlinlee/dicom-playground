@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FilePicker } from './FilePicker';
 import { parseDicomFile } from '../lib/dicom/parse';
+import { trackToolUse } from '../lib/analytics';
 import { createViewer, type ViewerHandle } from '../lib/cornerstone/init';
 import { applyWindowLevelToPixels, buildSnapFilename, isBlankPngData } from '../lib/cornerstone/export';
 
@@ -104,6 +105,7 @@ export function Snap() {
     }
     try {
       await handle.setFile(nextFile);
+      trackToolUse('snap', ts.category);
       setFrameCount(handle.getFrameCount());
       setFrameIndex(0);
       setLoaded(true);

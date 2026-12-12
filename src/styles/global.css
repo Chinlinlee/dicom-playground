@@ -54,3 +54,54 @@
   font-weight: 600;
   color: var(--color-zinc-50);
 }
+
+/* 工具頁終端 pane 版型（Task 16）：方角 pane、pane 標題列、session 段格 meter。
+   注意：影像 viewport 本身禁止任何覆蓋層，此處樣式只作用於影像以外的框。 */
+.term-pane {
+  border: 1px solid #2b3d24;
+  background: #0a0f08;
+}
+
+.term-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #2b3d24;
+  background: #131c0e;
+  padding: 6px 12px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #71905f;
+}
+
+.term-pane-head .term-dot {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border: 1px solid #71905f;
+}
+
+.term-meter {
+  display: flex;
+  gap: 2px;
+  border: 1px solid #2b3d24;
+  padding: 2px;
+}
+
+.term-meter i {
+  flex: 1;
+  height: 9px;
+  background: #22331a;
+}
+
+.term-meter i.f {
+  background: #a3e635;
+}
+
+/* 右參數軌垂直滑桿 */
+.term-range-v {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  accent-color: #a3e635;
+  cursor: ns-resize;
+}

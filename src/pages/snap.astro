@@ -24,5 +24,19 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <Snap slot="tool" client:only="react" />
+  <div slot="rail" class="flex flex-col gap-4 text-[11px] leading-relaxed text-zinc-400">
+    <p>
+      <span class="font-bold text-lime-300">format</span><br />
+      匯出 PNG，含目前幀與窗寬窗位狀態。
+    </p>
+    <p>
+      <span class="font-bold text-lime-300">preview</span><br />
+      先預覽確認非全黑/全白再下載。
+    </p>
+    <p>
+      <span class="font-bold text-lime-300">file</span><br />
+      目前檔案見左側 [ session ]。
+    </p>
+  </div>
   <Content />
 </ThickPageLayout>

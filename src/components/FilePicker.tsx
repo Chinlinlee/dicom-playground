@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   clearCurrentFile,
+  emitCurrentFileChange,
   FileStoreError,
   loadCurrentFile,
   saveCurrentFile,
@@ -33,9 +34,10 @@ export function FilePicker({ onFileChange }: Props) {
         const stored = await loadCurrentFile();
         if (!cancelled && stored) {
           const file = new File([stored.blob], stored.name, { type: stored.blob.type });
-          setCurrent({ name: file.name, size: file.size });
-          onFileChange(file);
-        }
+        setCurrent({ name: file.name, size: file.size });
+        emitCurrentFileChange({ name: file.name, size: file.size });
+        onFileChange(file);
+      }
       } catch (cause) {
         if (!cancelled) {
           const reason = cause instanceof FileStoreError ? cause.message : String(cause);
@@ -51,6 +53,7 @@ export function FilePicker({ onFileChange }: Props) {
 
   const acceptFile = async (file: File) => {
     setCurrent({ name: file.name, size: file.size });
+    emitCurrentFileChange({ name: file.name, size: file.size });
     onFileChange(file);
     try {
       await saveCurrentFile(file);
@@ -78,6 +81,7 @@ export function FilePicker({ onFileChange }: Props) {
     }
     setCurrent(null);
     setError(null);
+    emitCurrentFileChange(null);
     if (inputRef.current) inputRef.current.value = '';
     onFileChange(null);
   };

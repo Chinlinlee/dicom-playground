@@ -24,5 +24,19 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <TagInspector slot="tool" client:only="react" />
+  <div slot="rail" class="flex flex-col gap-4 text-[11px] leading-relaxed text-zinc-400">
+    <p>
+      <span class="font-bold text-lime-300">search</span><br />
+      在工具區以 tag 編號、VR 或值關鍵字搜尋。
+    </p>
+    <p>
+      <span class="font-bold text-lime-300">file</span><br />
+      目前檔案見左側 [ session ]。
+    </p>
+    <p>
+      <span class="font-bold text-lime-300">format</span><br />
+      壓縮格式於關鍵欄位區標示，先確認再決定用哪個工具開。
+    </p>
+  </div>
   <Content />
 </ThickPageLayout>

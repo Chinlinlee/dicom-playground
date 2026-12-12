@@ -2,6 +2,7 @@
 interface ToolLink {
   href: string;
   label: string;
+  pane: string;
 }
 
 interface Props {
@@ -16,15 +17,20 @@ interface Props {
 const { title, description, heading, intro, jsonLd, layout = 'standard' } = Astro.props;
 const isHero = layout === 'hero';
 const hasTool = Astro.slots.has('tool');
+const isTool = hasTool && !isHero;
 
 const tools: ToolLink[] = [
-  { href: '/viewer', label: 'DICOM Viewer' },
-  { href: '/tags', label: '標籤檢視器' },
-  { href: '/snap', label: '截圖匯出' },
-  { href: '/faker', label: '假 DICOM 產生器' },
+  { href: '/viewer', label: 'DICOM Viewer', pane: 'viewer' },
+  { href: '/tags', label: '標籤檢視器', pane: 'tags' },
+  { href: '/snap', label: '截圖匯出', pane: 'snap' },
+  { href: '/faker', label: '假 DICOM 產生器', pane: 'faker' },
 ];
 const currentPath = Astro.url.pathname;
+const activeTool =
+  tools.find((tool) => currentPath === tool.href || currentPath === `${tool.href}/`) ?? tools[0];
 const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefined;
+
+
 ---
 
 <html lang="zh-Hant">
@@ -47,66 +53,230 @@ const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefi
     }
   </head>
   <body class="min-h-screen bg-[#0a0c0a] text-zinc-200 antialiased">
-    <header class="border-b border-zinc-800">
-      <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
-        <a href="/" class="text-lg font-bold text-zinc-50">DICOM Playground</a>
-        <nav aria-label="工具" class="flex gap-4 text-sm">
-          {
-            tools.map((tool) => (
-              <a
-                href={tool.href}
-                aria-current={currentPath === tool.href ? 'page' : undefined}
-                class="text-zinc-400 hover:text-zinc-50 aria-current:font-bold aria-current:text-lime-300"
-              >
-                {tool.label}
-              </a>
-            ))
-          }
-        </nav>
-      </div>
-    </header>
+    {
+      isHero ? (
+        <>
+          <header class="border-b border-zinc-800">
+            <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+              <a href="/" class="text-lg font-bold text-zinc-50">DICOM Playground</a>
+              <nav aria-label="工具" class="flex gap-4 text-sm">
+                {
+                  tools.map((tool) => (
+                    <a
+                      href={tool.href}
+                      aria-current={currentPath === tool.href ? 'page' : undefined}
+                      class="text-zinc-400 hover:text-zinc-50 aria-current:font-bold aria-current:text-lime-300"
+                    >
+                      {tool.label}
+                    </a>
+                  ))
+                }
+              </nav>
+            </div>
+          </header>
+          <main>
+            <slot />
+          </main>
+        </>
+      ) : isTool ? (
+        <div class="mx-auto w-full max-w-[1440px] px-2.5 pt-2.5 font-mono sm:px-4 sm:pt-4">
+          <div class="grid gap-2.5 lg:grid-cols-[236px_minmax(0,1fr)_112px]">
+            {/* [0] nav + session */}
+            <aside class="term-pane flex flex-col">
+              <div class="term-pane-head">
+                <span>
+                  <b class="text-lime-300">[0]</b> nav + session
+                </span>
+                <span class="flex gap-1.5" aria-hidden="true">
+                  <i class="term-dot" /><i class="term-dot" /><i class="term-dot" />
+                </span>
+              </div>
+              <div class="flex flex-1 flex-col gap-4 p-3.5">
+                <div class="flex items-center gap-2.5">
+                  <span class="grid h-[30px] w-[30px] flex-none place-items-center bg-lime-400 text-[15px] font-black text-stone-950">
+                    ❯
+                  </span>
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-bold text-lime-50">
+                      ./playground<span class="animate-pulse text-lime-400">▊</span>
+                    </p>
+                    <p class="text-[10px] tracking-wider text-zinc-500">browser-only · no upload</p>
+                  </div>
+                  <a href="/" class="ml-auto flex-none text-[11px] text-zinc-500 hover:text-lime-300">
+                    首頁 →
+                  </a>
+                </div>
+                <nav aria-label="工具" class="flex flex-wrap gap-1 lg:flex-col">
+                  {
+                    tools.map((tool) => (
+                      <a
+                        href={tool.href}
+                        aria-current={currentPath === tool.href || currentPath === `${tool.href}/` ? 'page' : undefined}
+                        class="group flex items-center gap-2 px-2.5 py-2 text-[13px] font-bold text-zinc-400 hover:bg-lime-400/10 hover:text-lime-100 aria-current:bg-lime-400 aria-current:text-stone-950"
+                      >
+                        <span aria-hidden="true" class="w-3 opacity-0 group-hover:opacity-100 group-aria-current:opacity-100">
+                          &gt;
+                        </span>
+                        {tool.label}
+                      </a>
+                    ))
+                  }
+                </nav>
+                <div class="border-t border-dashed border-[#2b3d24] pt-3.5 lg:mt-auto">
+                  <h2 class="text-[10px] font-bold tracking-[0.18em] text-zinc-500">[ session ]</h2>
+                  <div class="mt-2.5 border border-[#2b3d24] bg-black/40 p-2.5">
+                    <p class="text-[9.5px] tracking-[0.14em] text-zinc-500">CURRENT FILE</p>
+                    <p id="session-name" class="mt-0.5 truncate text-[13px] font-bold text-zinc-100">
+                      尚未選取檔案
+                    </p>
+                    <p id="session-meta" class="text-[10.5px] text-zinc-500">
+                      IndexedDB 無沿用檔案；在工具區選取 .dcm
+                    </p>
+                  </div>
+                  <div id="session-meter" class="term-meter mt-2" aria-hidden="true">
+                    <i /><i /><i /><i /><i /><i /><i /><i />
+                  </div>
+                  <p class="mt-2 text-[10.5px] leading-relaxed text-zinc-500">
+                    選取檔案後，四個工具頁共用同一份（本機 IndexedDB）。
+                  </p>
+                </div>
+                <p class="text-[10px] leading-relaxed text-zinc-500">
+                  檔案不離開瀏覽器 · 非醫療器材
+                </p>
+              </div>
+            </aside>
 
-    <main class={isHero ? undefined : 'mx-auto max-w-4xl px-4'}>
-      {!isHero && heading && <h1 class="mt-8 text-3xl font-bold text-zinc-50">{heading}</h1>}
-      {!isHero && intro && <p class="mt-3 text-zinc-400">{intro}</p>}
-
-      {
-        hasTool && (
-          <>
-            <p class="mt-6 rounded-lg border border-lime-400/25 bg-lime-400/10 px-3 py-2 text-xs text-lime-200">
-              本站為開發與學習工具，非醫療器材，不用於診斷。你的檔案只在瀏覽器本機處理，不會上傳到任何伺服器。
-            </p>
-            <section aria-label="工具操作區" class="mt-4">
-              <slot name="tool" />
+            {/* [1] tool */}
+            <section aria-label="工具操作區" class="term-pane min-w-0">
+              <div class="term-pane-head">
+                <span class="min-w-0 truncate">
+                  <b class="text-lime-300">[1]</b> {activeTool.pane} —{' '}
+                  <span id="pane-current-file" class="text-zinc-300">no file loaded</span>
+                </span>
+                <span class="flex flex-none gap-1.5" aria-hidden="true">
+                  <i class="term-dot" /><i class="term-dot" /><i class="term-dot" />
+                </span>
+              </div>
+              <div class="p-4 sm:p-5">
+                {heading && (
+                  <h1 class="text-xl font-bold text-lime-50">
+                    <span class="text-lime-400">$ </span>
+                    {heading}
+                  </h1>
+                )}
+                {intro && <p class="mt-2 text-sm text-zinc-400">{intro}</p>}
+                <p class="mt-4 border border-dashed border-lime-400/30 bg-lime-400/5 px-3 py-2 text-[11px] leading-relaxed text-lime-200/90">
+                  本站為開發與學習工具，非醫療器材，不用於診斷。你的檔案只在瀏覽器本機處理，不會上傳到任何伺服器。
+                </p>
+                <div class="mt-4">
+                  <slot name="tool" />
+                </div>
+              </div>
             </section>
-          </>
-        )
-      }
 
-      <article class={isHero ? undefined : 'mdx-content mt-10'}>
-        <slot />
-      </article>
+            {/* [2] params */}
+            <aside class="term-pane">
+              <div class="term-pane-head">
+                <span>
+                  <b class="text-lime-300">[2]</b> params
+                </span>
+                <span class="flex gap-1.5" aria-hidden="true">
+                  <i class="term-dot" />
+                </span>
+              </div>
+              <div id="tool-rail-slot" class="p-3">
+                <slot name="rail">
+                  <p class="text-[11px] leading-relaxed text-zinc-500">
+                    此工具的參數顯示於此；主要操作在中間工具區。
+                  </p>
+                </slot>
+              </div>
+            </aside>
+          </div>
 
-      {isHero ? null : (
-      <nav aria-label="其他工具" class="mt-14 border-t border-zinc-800 py-6">
-        <h2 class="text-sm font-bold tracking-wide text-zinc-500">其他工具</h2>
-        <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          {
-            tools.map((tool) => (
-              <li>
-                <a href={tool.href} class="text-lime-300 hover:underline">
-                  {tool.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-      )}
-    </main>
+          <article class="mdx-content mx-auto mt-10 max-w-3xl">
+            <slot />
+          </article>
+        </div>
+      ) : (
+        <>
+          <header class="border-b border-zinc-800">
+            <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+              <a href="/" class="text-lg font-bold text-zinc-50">DICOM Playground</a>
+              <nav aria-label="工具" class="flex gap-4 text-sm">
+                {
+                  tools.map((tool) => (
+                    <a
+                      href={tool.href}
+                      aria-current={currentPath === tool.href ? 'page' : undefined}
+                      class="text-zinc-400 hover:text-zinc-50 aria-current:font-bold aria-current:text-lime-300"
+                    >
+                      {tool.label}
+                    </a>
+                  ))
+                }
+              </nav>
+            </div>
+          </header>
+          <main class="mx-auto max-w-4xl px-4">
+            {heading && <h1 class="mt-8 text-3xl font-bold text-zinc-50">{heading}</h1>}
+            {intro && <p class="mt-3 text-zinc-400">{intro}</p>}
+            <article class="mdx-content mt-10">
+              <slot />
+            </article>
+            <nav aria-label="其他工具" class="mt-14 border-t border-zinc-800 py-6">
+              <h2 class="text-sm font-bold tracking-wide text-zinc-500">其他工具</h2>
+              <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                {
+                  tools.map((tool) => (
+                    <li>
+                      <a href={tool.href} class="text-lime-300 hover:underline">
+                        {tool.label}
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </nav>
+          </main>
+        </>
+      )
+    }
 
     <footer class="border-t border-zinc-800 py-6 text-center text-xs text-zinc-500">
       DICOM Playground — 檔案不離開瀏覽器，非醫療器材。
     </footer>
+
+    {
+      isTool && (
+        <script is:inline>
+          // session 面板同步：FilePicker/Viewer 透過 dicom-playground:current-file 事件推送目前檔案
+          (() => {
+            const nameEl = document.getElementById('session-name');
+            const metaEl = document.getElementById('session-meta');
+            const paneFileEl = document.getElementById('pane-current-file');
+            const segments = document.querySelectorAll('#session-meter i');
+            function formatBytes(size) {
+              if (size < 1024 * 1024) return (size / 1024).toFixed(1) + ' KB';
+              return (size / (1024 * 1024)).toFixed(1) + ' MB';
+            }
+            globalThis.addEventListener('dicom-playground:current-file', (event) => {
+              const detail = event.detail;
+              if (detail) {
+                if (nameEl) nameEl.textContent = detail.name;
+                if (metaEl) metaEl.textContent = formatBytes(detail.size) + ' · 已同步至四個工具頁';
+                if (paneFileEl) paneFileEl.textContent = detail.name;
+                segments.forEach((seg, i) => seg.classList.toggle('f', i < 3));
+              } else {
+                if (nameEl) nameEl.textContent = '尚未選取檔案';
+                if (metaEl) metaEl.textContent = 'IndexedDB 無沿用檔案；在工具區選取 .dcm';
+                if (paneFileEl) paneFileEl.textContent = 'no file loaded';
+                segments.forEach((seg) => seg.classList.remove('f'));
+              }
+            });
+          })();
+        </script>
+      )
+    }
   </body>
 </html>

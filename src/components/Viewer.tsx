@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { FilePicker } from './FilePicker';
 import { parseDicomFile } from '../lib/dicom/parse';
-import { saveCurrentFile } from '../lib/dicom/fileStore';
+import { emitCurrentFileChange, saveCurrentFile } from '../lib/dicom/fileStore';
 import { createViewer, type ViewerHandle } from '../lib/cornerstone/init';
 import { trackToolUse } from '../lib/analytics';
 
@@ -20,10 +21,19 @@ export function Viewer() {
   const [maxWidth, setMaxWidth] = useState(4096);
   const [frameCount, setFrameCount] = useState(1);
   const [frameIndex, setFrameIndex] = useState(0);
+  const [railTarget, setRailTarget] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     fileRef.current = file;
   }, [file]);
+  // 右參數軌 slot 在 layout（Astro）內；掛載後找到並接管，改由本元件 portal 渲染滑桿
+  useEffect(() => {
+    const el = document.getElementById('tool-rail-slot');
+    if (el) {
+      el.replaceChildren();
+      setRailTarget(el);
+    }
+  }, []);
 
   // 建立一次 viewer（client-only island，Cornerstone 動態載入）
   useEffect(() => {
@@ -95,6 +105,9 @@ export function Viewer() {
   };
 
   const handleFileChange = (nextFile: File | null) => {
+    emitCurrentFileChange(
+      nextFile ? { name: nextFile.name, size: nextFile.size } : null,
+    );
     setFile(nextFile);
     if (nextFile && handleRef.current) {
       void loadFileIntoViewer(handleRef.current, nextFile);
@@ -149,10 +162,11 @@ export function Viewer() {
         <p className="text-sm text-zinc-400">沒有檔案時可先看範例（去識別化 CT）</p>
       </div>
 
+      {/* 影像 viewport：Cornerstone canvas 原樣顯示像素，禁止任何覆蓋層/濾鏡/噪點疊加 */}
       <div
         ref={viewportRef}
         data-testid="viewer-viewport"
-        className="h-[420px] w-full overflow-hidden rounded-lg bg-black"
+        className="h-[420px] w-full overflow-hidden bg-black"
       />
 
       {frameCount > 1 && (
@@ -180,41 +194,96 @@ export function Viewer() {
         </div>
       )}
 
-      {wl && (
-        <div className="flex flex-wrap items-center gap-6 rounded-lg border border-zinc-800 px-4 py-3">
-          <label className="flex items-center gap-2 text-sm text-zinc-200">
-            窗寬
-            <input
-              aria-label="窗寬"
-              type="range"
-              min={1}
-              max={maxWidth}
-              step={1}
-              value={Math.round(wl.width)}
-              onChange={(event) =>
-                applyWindowLevel({ width: Number(event.target.value), level: wl.level })
-              }
-            />
-            <span className="w-16 tabular-nums">{Math.round(wl.width)}</span>
-          </label>
-          <label className="flex items-center gap-2 text-sm text-zinc-200">
-            窗位
-            <input
-              aria-label="窗位"
-              type="range"
-              min={-4096}
-              max={4096}
-              step={1}
-              value={Math.round(wl.level)}
-              onChange={(event) =>
-                applyWindowLevel({ width: wl.width, level: Number(event.target.value) })
-              }
-            />
-            <span className="w-16 tabular-nums">{Math.round(wl.level)}</span>
-          </label>
-          <p className="text-xs text-zinc-400">也可在影像上拖曳調整、右鍵拖曳縮放、滾輪縮放</p>
-        </div>
-      )}
+      {wl &&
+        (railTarget ? (
+          createPortal(
+            <div className="flex flex-col items-center gap-2 text-center">
+              <span className="text-[10px] tracking-[0.18em] text-zinc-500">W 窗寬</span>
+              <input
+                aria-label="窗寬"
+                type="range"
+                className="term-range-v h-[118px]"
+                min={1}
+                max={maxWidth}
+                step={1}
+                value={Math.round(wl.width)}
+                onChange={(event) =>
+                  applyWindowLevel({ width: Number(event.target.value), level: wl.level })
+                }
+              />
+              <span className="text-base font-bold tabular-nums text-lime-300">
+                {Math.round(wl.width)}
+              </span>
+              <div className="my-2 w-3/4 border-t border-dashed border-[#2b3d24]" />
+              <span className="text-[10px] tracking-[0.18em] text-zinc-500">L 窗位</span>
+              <input
+                aria-label="窗位"
+                type="range"
+                className="term-range-v h-[118px]"
+                min={-4096}
+                max={4096}
+                step={1}
+                value={Math.round(wl.level)}
+                onChange={(event) =>
+                  applyWindowLevel({ width: wl.width, level: Number(event.target.value) })
+                }
+              />
+              <span className="text-base font-bold tabular-nums text-lime-300">
+                {Math.round(wl.level)}
+              </span>
+              <p className="mt-2 text-[10px] leading-relaxed text-zinc-500">
+                影像上拖曳調整
+                <br />
+                右鍵拖曳縮放 · 滾輪縮放
+              </p>
+            </div>,
+            railTarget,
+          )
+        ) : (
+          <div className="flex flex-wrap items-center gap-6 border border-[#2b3d24] px-4 py-3">
+            <label className="flex items-center gap-2 text-sm text-zinc-200">
+              窗寬
+              <input
+                aria-label="窗寬"
+                type="range"
+                min={1}
+                max={maxWidth}
+                step={1}
+                value={Math.round(wl.width)}
+                onChange={(event) =>
+                  applyWindowLevel({ width: Number(event.target.value), level: wl.level })
+                }
+              />
+              <span className="w-16 tabular-nums">{Math.round(wl.width)}</span>
+            </label>
+            <label className="flex items-center gap-2 text-sm text-zinc-200">
+              窗位
+              <input
+                aria-label="窗位"
+                type="range"
+                min={-4096}
+                max={4096}
+                step={1}
+                value={Math.round(wl.level)}
+                onChange={(event) =>
+                  applyWindowLevel({ width: wl.width, level: Number(event.target.value) })
+                }
+              />
+              <span className="w-16 tabular-nums">{Math.round(wl.level)}</span>
+            </label>
+            <p className="text-xs text-zinc-400">也可在影像上拖曳調整、右鍵拖曳縮放、滾輪縮放</p>
+          </div>
+        ))}
+      {railTarget &&
+        !wl &&
+        createPortal(
+          <p className="text-center text-[11px] leading-relaxed text-zinc-500">
+            載入影像後
+            <br />
+            顯示窗寬/窗位
+          </p>,
+          railTarget,
+        )}
 
       {error && (
         <p role="alert" className="rounded bg-red-950 px-4 py-3 text-sm text-red-300">

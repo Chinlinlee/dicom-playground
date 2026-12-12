@@ -24,5 +24,19 @@ const jsonLd = {
   jsonLd={jsonLd}
 >
   <Faker slot="tool" client:only="react" />
+  <div slot="rail" class="flex flex-col gap-4 text-[11px] leading-relaxed text-zinc-400">
+    <p>
+      <span class="font-bold text-lime-300">output</span><br />
+      JPEG Baseline 假 DICOM，zip 下載。
+    </p>
+    <p>
+      <span class="font-bold text-lime-300">source</span><br />
+      三種像素來源在工具區選擇。
+    </p>
+    <p>
+      <span class="font-bold text-lime-300">marked</span><br />
+      產出標示為模擬資料，可拖回 Viewer 驗證。
+    </p>
+  </div>
   <Content />
 </ThickPageLayout>

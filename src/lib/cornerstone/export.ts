@@ -94,7 +94,6 @@ export function isBlankPngData(rgba: ArrayLike<number>): boolean {
 export function buildSnapFilename(input: {
   sopInstanceUid: string | null;
   frameIndex: number;
-  /** 副檔名（預設 `.png`）；只保留小寫英數，自動補上點號。 */
   extension?: string;
 }): string {
   const cleaned = (input.sopInstanceUid ?? '').replace(/[^A-Za-z0-9.-]/g, '');

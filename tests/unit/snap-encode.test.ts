@@ -1,4 +1,3 @@
-// Snap 編碼純邏輯測試：品質 clamp、MIME 對映、Worker 訊息組裝、主執行緒回退編碼。
 // Worker 本體（OffscreenCanvas）無法在 Node 執行，此處只驗訊息形狀與回退路徑。
 import { describe, expect, it } from 'vitest';
 import {
@@ -51,7 +50,6 @@ describe('buildEncodeRequest', () => {
     expect(request).toMatchObject({ id: 42, width: 1, height: 1, format: 'jpeg', jpegQuality: 100 });
     expect(request.rgba).toBeInstanceOf(ArrayBuffer);
     expect(new Uint8Array(request.rgba)).toEqual(new Uint8Array([255, 0, 0, 255]));
-    // 必須是複製：改來源不得影響已組裝訊息
     source[0] = 0;
     expect(new Uint8Array(request.rgba)[0]).toBe(255);
   });
@@ -64,7 +62,6 @@ describe('buildEncodeRequest', () => {
   });
 });
 
-/** 記錄 putImageData 與 toBlob 參數的 fake canvas。 */
 function fakeCanvasFactory(blob: Blob) {
   const seen = { imageData: undefined as unknown, type: undefined as string | undefined, quality: undefined as number | undefined };
   const factory: CanvasFactory = (width, height) => {

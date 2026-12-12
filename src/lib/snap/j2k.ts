@@ -22,7 +22,6 @@ interface OpenJpegModuleLike {
   J2KEncoder: new () => J2KEncoderLike;
 }
 
-/** decomposition 層級上限：超過此值對一般照片無意義，且小圖會直接被 OpenJPEG 拒絕。 */
 const MAX_DECOMPOSITIONS = 5;
 
 /**
@@ -35,7 +34,6 @@ export function j2kDecompositions(width: number, height: number): number {
   return Math.min(MAX_DECOMPOSITIONS, Math.max(0, levels));
 }
 
-// 編碼器模組的單例 promise：多人同時首次編碼也只載入一次；載入失敗時清快取以便重試。
 let encoderModulePromise: Promise<OpenJpegModuleLike> | null = null;
 
 async function loadEncoderModule(): Promise<OpenJpegModuleLike> {
@@ -65,7 +63,6 @@ async function loadEncoderModule(): Promise<OpenJpegModuleLike> {
       }
       return mod as OpenJpegModuleLike;
     })();
-    // 載入失敗（例如網路錯誤）時不快取失敗的 promise，下一次呼叫可重新載入。
     encoderModulePromise.catch(() => {
       encoderModulePromise = null;
     });
@@ -74,10 +71,8 @@ async function loadEncoderModule(): Promise<OpenJpegModuleLike> {
 }
 
 /**
- * RGBA -> J2K codestream bytes（無損 5/3 可逆）。
  * 4-component RGBA 原樣餵入（componentCount=4，依序 R/G/B/A）；
- * setQuality(true) 即 lossless 模式（與套件預設相同，明確寫出避免日後預設變更）。
- * 回傳的 Uint8Array 是獨立複本，不會隨 WASM heap 回收而失效。
+ * setQuality(true) 即 lossless 模式。
  */
 export async function encodeJ2kLossless(
   rgba: Uint8Array | Uint8ClampedArray,

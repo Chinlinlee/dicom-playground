@@ -35,14 +35,12 @@ interface Preview {
   format: ExportFormat;
 }
 
-/** 格式顯示名稱（匯出按鈕與錯誤訊息使用）。 */
 function formatLabel(format: ExportFormat): string {
   if (format === 'jpeg') return 'JPEG';
   if (format === 'j2k') return 'J2K';
   return 'PNG';
 }
 
-/** 佇列狀態中文顯示文字。 */
 function batchStatusText(item: BatchItem): string {
   switch (item.status) {
     case 'processing':
@@ -75,10 +73,8 @@ export function Snap() {
   const pickerRef = useRef<FilePickerHandle | null>(null);
   const dragCounterRef = useRef(0);
   const [dragActive, setDragActive] = useState(false);
-  // 單檔匯出格式與 JPEG 品質
   const [singleFormat, setSingleFormat] = useState<ExportFormat>('png');
   const [singleQuality, setSingleQuality] = useState(JPEG_QUALITY_DEFAULT);
-  // 批次狀態：只存在本元件記憶體，絕不寫入 fileStore / IndexedDB、不發跨頁事件
   const [batchFormat, setBatchFormat] = useState<BatchOutputFormat>('png');
   const [batchQuality, setBatchQuality] = useState(JPEG_QUALITY_DEFAULT);
   const [batchFrameMode, setBatchFrameMode] = useState<FrameMode>('all');
@@ -89,7 +85,6 @@ export function Snap() {
   const batchCancelRef = useRef(false);
   const batchDownloadUrlRef = useRef<string | null>(null);
 
-  /** 清除先前的批次下載連結並 revoke 其 object URL。 */
   const clearBatchDownload = () => {
     if (batchDownloadUrlRef.current) {
       URL.revokeObjectURL(batchDownloadUrlRef.current);
@@ -98,7 +93,6 @@ export function Snap() {
     setBatchDownload(null);
   };
 
-  /** 批次攝入：去重後建立新佇列（只存記憶體，不觸碰共用檔案狀態）。 */
   const intakeBatch = (files: File[]) => {
     clearBatchDownload();
     setBatchFrameCounts({});
@@ -149,7 +143,6 @@ export function Snap() {
 
     return () => {
       cancelled = true;
-      // 切頁即取消批次並終止編碼 Worker，不做背景續跑
       batchCancelRef.current = true;
       terminateEncodeWorker();
       if (batchDownloadUrlRef.current) {
@@ -263,17 +256,12 @@ export function Snap() {
     }
   };
 
-  /** 取消批次：設定取消旗標、終止編碼 Worker，並將未處理項目標記已取消。 */
   const cancelBatch = () => {
     batchCancelRef.current = true;
     terminateEncodeWorker();
     setBatchQueue((prev) => cancelPending(prev));
   };
 
-  /**
-   * 批次執行：單一 viewer 循序逐檔逐幀以各檔自身 Window tag 轉檔，
-   * 串流寫入單一 zip；錯誤隔離至單檔項目，不中斷整批；可取消。
-   */
   const runBatch = async () => {
     const handle = handleRef.current;
     if (!handle || batchQueue.length === 0 || batchRunning) return;
@@ -322,7 +310,6 @@ export function Snap() {
             if (batchCancelRef.current) break;
             await handle.setFrameIndex(frameNumber - 1);
             const frame = await handle.getCurrentFrame();
-            // 批次基準：各 DICOM 自身的 Window tag（imageVoiRange），不用單檔手拉值
             const rgba = applyWindowLevelToPixels({ ...frame, voiRange: frame.imageVoiRange });
             if (isBlankPngData(rgba)) {
               throw new Error(
@@ -353,7 +340,6 @@ export function Snap() {
           const message = cause instanceof Error ? cause.message : String(cause);
           setBatchQueue((prev) => markError(prev, i, message));
         }
-        // 檔案與檔案之間讓出主執行緒，讓進度與取消按鈕得以回應
         const yielded = Promise.withResolvers<void>();
         setTimeout(yielded.resolve, 0);
         await yielded.promise;
@@ -420,7 +406,6 @@ export function Snap() {
     event.preventDefault();
     dragCounterRef.current = 0;
     setDragActive(false);
-    // 優先以目錄條目遞迴收集檔案：含目錄或多於一檔時走批次攝入，單檔維持既有單檔流程
     try {
       const entries: FileSystemEntryLike[] = [];
       const items = event.dataTransfer.items;
@@ -445,7 +430,6 @@ export function Snap() {
         }
       }
     } catch {
-      // 條目收集失敗時退回既有單檔拖放行為
     }
     const dropped = event.dataTransfer.files?.[0];
     if (dropped) pickerRef.current?.acceptFile(dropped);

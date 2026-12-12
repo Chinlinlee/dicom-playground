@@ -1,8 +1,3 @@
-// Encode Worker：OffscreenCanvas 將 RGBA 轉 PNG/JPEG Blob 後回傳；
-// J2K 走 j2k.ts 的 codec-openjpeg 編碼器，僅在收到 j2k 請求時動態載入（lazy chunk）。
-// 本檔自帶最小型別與常數，不靜態 import 主執行緒模組，避免 Worker 打包路徑互相干擾；
-// j2k.ts 只在 j2k 分支內動態 import，PNG/JPEG 路徑不會下載編碼器。
-
 type ExportFormat = 'png' | 'jpeg' | 'j2k';
 
 interface EncodeRequest {
@@ -17,7 +12,6 @@ interface EncodeRequest {
 interface EncodeResponse {
   id: number;
   blob?: Blob;
-  /** J2K codestream bytes（非 Blob，型別包裝由主執行緒 encode.ts 處理）。 */
   bytes?: Uint8Array;
   error?: string;
 }

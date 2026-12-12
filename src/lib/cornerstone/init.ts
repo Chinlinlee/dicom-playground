@@ -10,7 +10,6 @@ export interface CurrentFrame {
   samplesPerPixel: number;
   photometricMonochrome1: boolean;
   voiRange: { lower: number; upper: number } | null;
-  /** 影像自身 WindowCenter/Width 換算（與 viewport 手拉值無關）；無有效 tag 時為 null。批次轉檔用此基準。 */
   imageVoiRange: { lower: number; upper: number } | null;
   rescaleSlope: number;
   rescaleIntercept: number;
@@ -24,7 +23,6 @@ export interface ViewerHandle {
   getFrameCount: () => number;
   setFrameIndex: (index: number) => Promise<void>;
   getCurrentFrame: () => Promise<CurrentFrame>;
-  /** 清除 Cornerstone 影像快取（批次逐檔結束時呼叫，避免記憶體累積）。 */
   purgeCache: () => void;
   onWindowLevelChange: ((wl: { width: number; level: number }) => void) | null;
   destroy: () => void;
@@ -218,7 +216,7 @@ export async function createViewer(element: HTMLDivElement): Promise<ViewerHandl
         };
       };
 
-      // 影像自身窗寬窗位：陣列取首元素，width 須 > 0；與 viewport 當下手拉 voiRange 互不影響。
+      // 影像自身窗寬窗位：陣列取首元素，width 須 > 0 且兩者須為有限數；與 viewport 當下手拉 voiRange 互不影響。
       const imageWidthRaw = Array.isArray(image.windowWidth) ? image.windowWidth[0] : image.windowWidth;
       const imageCenterRaw = Array.isArray(image.windowCenter) ? image.windowCenter[0] : image.windowCenter;
       const imageVoiRange: { lower: number; upper: number } | null =
@@ -259,7 +257,6 @@ export async function createViewer(element: HTMLDivElement): Promise<ViewerHandl
       try {
         core.cache?.purgeCache?.();
       } catch {
-        // 快取清除失敗不影響後續轉檔，吞掉錯誤即可。
       }
     },
 

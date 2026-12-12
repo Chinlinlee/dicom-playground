@@ -1,10 +1,7 @@
-// J2K 無損編碼器測試：Node 直接經 j2k.ts 動態載入 codec-openjpeg wasm2js 建置。
-// 驗證 SOI codestream 標記、確定性與小尺寸 clamp；像素級 lossless 已由 spike（ffmpeg 解碼比對）證明，
 // 套件自帶 J2KDecoder 對 4-component 有已知上游 bug，故不在此依賴它驗證。
 import { describe, expect, it } from 'vitest';
 import { encodeJ2kLossless, j2kDecompositions } from '../../src/lib/snap/j2k';
 
-/** 漸層 RGBA：每像素 (x, y, x^y, 255)。 */
 function gradientRgba(width: number, height: number): Uint8Array {
   const rgba = new Uint8Array(width * height * 4);
   for (let y = 0; y < height; y++) {

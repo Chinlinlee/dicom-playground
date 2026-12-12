@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
 
-/** 等待 viewer canvas 建立（handle 已建立，可開始批次）。 */
 async function waitForViewerCanvas(page: Page) {
   await page.waitForFunction(
     () => document.querySelector('[data-testid="snap-viewport"] canvas') !== null,
@@ -25,7 +24,6 @@ async function setRangeValue(page: Page, testId: string, value: string) {
   }, value);
 }
 
-/** 點擊下載連結並回傳 bytes 與建議檔名。 */
 async function downloadBytes(page: Page, testId: string) {
   const link = page.getByTestId(testId);
   await expect(link).toBeVisible({ timeout: 30_000 });
@@ -170,7 +168,6 @@ test('批次全部幀與只轉首幀：zip 項目數與命名正確', async ({ p
     expect(name).not.toContain('FIXTURE');
   }
 
-  // 只轉首幀（全新頁面）
   await page.goto('/snap/');
   await waitForViewerCanvas(page);
   await page.getByTestId('snap-batch-files').setInputFiles([
@@ -229,7 +226,6 @@ test('批次隔離：不發出共用檔案事件且不寫入 IndexedDB 共用儲
   await page.goto('/snap/');
   await waitForViewerCanvas(page);
   await page.evaluate(() => {
-    // 測試儀表化邊界：window 上附加計數屬性
     const w = window as unknown as { __snapBatchEventCount: number };
     w.__snapBatchEventCount = 0;
     window.addEventListener('dicom-playground:current-file', () => {
@@ -244,7 +240,6 @@ test('批次隔離：不發出共用檔案事件且不寫入 IndexedDB 共用儲
   await expect(page.getByTestId('snap-batch-download')).toBeVisible({ timeout: 30_000 });
 
   const eventCount = await page.evaluate(() => {
-    // 測試儀表化邊界：window 上附加計數屬性
     const w = window as unknown as { __snapBatchEventCount: number };
     return w.__snapBatchEventCount;
   });

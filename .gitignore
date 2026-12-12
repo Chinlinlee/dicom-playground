@@ -1,2 +1,12 @@
 # 本地 PRD，不進版控
 dicom-playground-PRD.md
+
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+coverage/
+.env
+.env.*
+!.env.example

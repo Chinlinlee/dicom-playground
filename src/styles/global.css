@@ -98,6 +98,33 @@
   background: #a3e635;
 }
 
+/* 說明 dialog（原生 <dialog>，內容為頁面 MDX，留在 DOM 供 SEO/無 JS 閱讀） */
+.term-dialog {
+  width: min(640px, 92vw);
+  max-height: 82dvh;
+  height: fit-content;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #a3e635;
+  background: #0a0f08;
+  color: #d8e8d8;
+  box-shadow: 0 30px 90px rgb(0 0 0 / 0.8);
+}
+
+.term-dialog::backdrop {
+  background: rgb(0 0 0 / 0.66);
+}
+
+.term-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.term-dialog article {
+  min-height: 0;
+  overflow-y: auto;
+}
+
 /* 右參數軌垂直滑桿 */
 .term-range-v {
   writing-mode: vertical-lr;

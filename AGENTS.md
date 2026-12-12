@@ -11,7 +11,7 @@ dicom-playground：瀏覽器內的 DICOM 工具箱（Viewer、Tag Inspector、Sn
 - Issue body 必須包含：Description、Acceptance criteria（可勾選、具體可測）、Verification（測試/建置/手工檢查指令）、Dependencies（以 `Blocked by #N` 表示）、Files likely touched、Estimated scope（XS/S/M/L）。
 - Checkpoint 開成獨立 issue 並加 `checkpoint` label，內容為該階段全部任務的驗收清單；任務全數完成並通過 verification 後才關閉 checkpoint。
 - 完成任務後，在對應 issue 貼上 verification 結果（指令與輸出重點）再關閉；範圍變更先改 issue 內容，不要靜默擴大。
-- 任何有畫面更動的任務（頁面、元件、樣式），完成前必須用 agent-browser 截 before/after 對照圖，附到對應 issue 的留言中；純邏輯/設定任務無畫面變更者免附。截圖流程依 agent-browser skill（Moli CDP attach 後 screenshot）。
+- 任何有畫面更動的任務（頁面、元件、樣式），完成前必須用 agent-browser 截 before/after 對照圖，作為 PR/issue 回復的證據；純邏輯/設定任務無畫面變更者免附。截圖為一次性證據：只存本機暫存（`docs/evidence/`，已 gitignore），用完即刪，**禁止進版控**。截圖流程依 agent-browser skill（Moli CDP attach 後 screenshot）。
 - 既有 14 個任務與 4 個 checkpoint 已於建置初期自 `tasks/todo.md` 遷移至 GitHub Issues 對應編號（見 `tasks/plan.md` 索引），遷移後 `tasks/todo.md` 已刪除。
 
 ## 工作規則（來自 spec Boundaries）

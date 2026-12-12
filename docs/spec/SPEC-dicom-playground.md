@@ -155,7 +155,7 @@ export function Viewer({ file }: { file: File }) {
 - [dicom-core] 拖放或選取 `.dcm` 後產生解析結果：基本資訊（尺寸、幀數、modality）與 transfer syntax UID 可供各工具讀取；無法解析時顯示明確錯誤而非空白
 - [viewer] §4 宣稱支援格式（uncompressed、RLE、JPEG、JPEG Lossless、JPEG-LS、JPEG 2000，HTJ2K 視驗證結果）各以 fixture 驗證可顯示影像並可調窗寬窗位/多幀/縮放；MPEG fixture 顯示不支援原因與 UID；範例影像進頁可直接試
 - [tag-inspector] 能列出全部 tag、可搜尋、可複製，Patient/Study/Series/Instance UID、Modality、Transfer Syntax UID 突出顯示，compressed 類型一眼可見
-- [snap] 選定幀與窗寬窗位後匯出 PNG，畫面與 Viewer 一致且非全黑/全白，檔名不含病人姓名等敏感欄位
+- [snap] 選定幀與窗寬窗位後匯出 PNG/JPEG（品質滑桿可調，調整確實改變輸出位元組）/J2K 無損單幀，PNG/JPEG 匯出前預覽、畫面與 Viewer 一致且非全黑/全白，檔名不含病人姓名等敏感欄位；資料夾批次逐檔以其自身 Window tag 匯出全部幀（或只首幀）打包單一 zip，不支援/非 DICOM 檔案逐項錯誤隔離，批次不寫入跨頁共用檔案狀態
 - [faker] 預設值（1 病患/1 檢查/1 系列/1 影像/1 幀）可產生並被 Viewer 開啟；三種像素來源（程序圖形、程序隨機彩色、上傳圖片序列）皆能產出 JPEG Baseline 假檔；上傳模式中 index 順序即 InstanceNumber 順序，一圖一 Instance；產出明確標示為模擬資料
 - [deploy] `dist/` 以 host 靜態部署於 VPS（webhook pull 建置 → systemd 靜態伺服器綁 10.42.0.1:4325 → Traefik HTTPRoute，`dicom-playground.chin0.com`）後，五條路由與 WASM 資產皆可正確存取（MIME type 正確），全程零伺服器運算路徑；GoatCounter 以單容器同 VPS 運作且不記錄檔名/標籤值（此模型取代原「靜態容器部署」規劃，Checkpoint #18 修訂）
 

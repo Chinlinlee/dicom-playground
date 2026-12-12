@@ -52,11 +52,11 @@ const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefi
       )
     }
   </head>
-  <body class="min-h-screen bg-[#0a0c0a] text-zinc-200 antialiased">
+  <body class="min-h-screen bg-term-page text-zinc-200 antialiased">
     {
       isHero ? (
         <>
-          <header class="border-b border-zinc-800">
+          <header class="border-b border-term-border">
             <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
               <a href="/" class="text-lg font-bold text-zinc-50">DICOM Playground</a>
               <nav aria-label="工具" class="flex gap-4 text-sm">
@@ -121,9 +121,9 @@ const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefi
                     ))
                   }
                 </nav>
-                <div class="border-t border-dashed border-[#2b3d24] pt-3.5 lg:mt-auto">
+                <div class="border-t border-dashed border-term-border pt-3.5 lg:mt-auto">
                   <h2 class="text-[10px] font-bold tracking-[0.18em] text-zinc-500">[ session ]</h2>
-                  <div class="mt-2.5 border border-[#2b3d24] bg-black/40 p-2.5">
+                  <div class="mt-2.5 border border-term-border bg-black/40 p-2.5">
                     <p class="text-[9.5px] tracking-[0.14em] text-zinc-500">CURRENT FILE</p>
                     <p id="session-name" class="mt-0.5 truncate text-[13px] font-bold text-zinc-100">
                       尚未選取檔案
@@ -201,7 +201,7 @@ const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefi
               </span>
               <form method="dialog">
                 <button
-                  class="border border-[#2b3d24] bg-transparent px-2.5 py-1 text-[11px] font-bold text-lime-300 hover:bg-lime-400 hover:text-stone-950"
+                  class="border border-term-border bg-transparent px-2.5 py-1 text-[11px] font-bold text-lime-300 hover:bg-lime-400 hover:text-stone-950"
                 >
                   ✕ ESC
                 </button>
@@ -214,7 +214,7 @@ const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefi
         </div>
       ) : (
         <>
-          <header class="border-b border-zinc-800">
+          <header class="border-b border-term-border">
             <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
               <a href="/" class="text-lg font-bold text-zinc-50">DICOM Playground</a>
               <nav aria-label="工具" class="flex gap-4 text-sm">
@@ -238,7 +238,7 @@ const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefi
             <article class="mdx-content mt-10">
               <slot />
             </article>
-            <nav aria-label="其他工具" class="mt-14 border-t border-zinc-800 py-6">
+            <nav aria-label="其他工具" class="mt-14 border-t border-term-border py-6">
               <h2 class="text-sm font-bold tracking-wide text-zinc-500">其他工具</h2>
               <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
                 {
@@ -259,7 +259,7 @@ const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefi
 
     {
       !isTool && (
-        <footer class="border-t border-zinc-800 py-6 text-center text-xs text-zinc-500">
+        <footer class="border-t border-term-border py-6 text-center text-xs text-zinc-500">
           DICOM Playground — 檔案不離開瀏覽器，非醫療器材。
         </footer>
       )

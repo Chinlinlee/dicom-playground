@@ -213,7 +213,7 @@ export function Viewer() {
       />
 
       {frameCount > 1 && (
-        <div className="flex items-center gap-3 rounded-lg border border-zinc-800 px-4 py-3">
+        <div className="flex items-center gap-3 border border-term-border px-4 py-3">
           <button
             type="button"
             disabled={frameIndex <= 0}
@@ -257,7 +257,7 @@ export function Viewer() {
               <span className="text-base font-bold tabular-nums text-lime-300">
                 {Math.round(wl.width)}
               </span>
-              <div className="my-2 w-3/4 border-t border-dashed border-[#2b3d24]" />
+              <div className="my-2 w-3/4 border-t border-dashed border-term-border" />
               <span className="text-[10px] tracking-[0.18em] text-zinc-500">L 窗位</span>
               <input
                 aria-label="窗位"
@@ -283,7 +283,7 @@ export function Viewer() {
             railTarget,
           )
         ) : (
-          <div className="flex flex-wrap items-center gap-6 border border-[#2b3d24] px-4 py-3">
+          <div className="flex flex-wrap items-center gap-6 border border-term-border px-4 py-3">
             <label className="flex items-center gap-2 text-sm text-zinc-200">
               窗寬
               <input

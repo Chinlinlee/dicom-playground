@@ -151,7 +151,7 @@ export function FilePicker({ onFileChange, variant = 'box', actions, ref }: Prop
         onDragLeave={() => setDragActive(false)}
         onDrop={handleDrop}
         className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${
-          dragActive ? 'border-lime-400 bg-lime-400/10' : 'border-zinc-700 bg-zinc-900'
+          dragActive ? 'border-lime-400 bg-lime-400/10' : 'border-term-border bg-black/40'
         }`}
       >
         <p className="font-bold text-zinc-200">

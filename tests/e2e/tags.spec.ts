@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
@@ -119,4 +120,30 @@ test('非 DICOM 檔案顯示明確解析錯誤原因，不顯示假標籤', asyn
   });
   await expect(page.getByRole('alert')).toContainText('無法解析 DICOM 檔案');
   await expect(page.locator('table')).toHaveCount(0);
+});
+
+test('拖放檔案到工具操作區可列出關鍵欄位', async ({ page }) => {
+  await page.goto('/tags');
+  const fixtureBase64 = readFileSync('tests/fixtures/ct-uncompressed.dcm').toString('base64');
+
+  // 派發在根容器內的「選取檔案」label 上，事件才會冒泡經過工具區根 div 的拖放 handler
+  await page.getByText('選取檔案', { exact: true }).evaluate((element, base64) => {
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    const file = new File([bytes.buffer as ArrayBuffer], 'dropped.dcm', {
+      type: 'application/dicom',
+    });
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(file);
+    element.dispatchEvent(
+      new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer }),
+    );
+    element.dispatchEvent(
+      new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer }),
+    );
+    element.dispatchEvent(
+      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer }),
+    );
+  }, fixtureBase64);
+
+  await expect(page.locator('section[aria-label="關鍵欄位"]')).toBeVisible({ timeout: 30_000 });
 });

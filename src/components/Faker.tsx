@@ -161,7 +161,7 @@ export function Faker() {
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="rounded bg-zinc-800 px-3 py-2 text-sm text-zinc-200">
+      <p className="border border-term-border bg-black/40 px-3 py-2 text-sm text-zinc-200">
         產出檔案標示為模擬資料（假 PatientID / FAKE 命名），僅供開發與測試，不得用於臨床。
       </p>
 
@@ -178,7 +178,7 @@ export function Faker() {
                 max={20}
                 value={counts[key]}
                 onChange={(event) => setCount(key, Number(event.target.value))}
-                className="w-24 rounded border border-zinc-700 px-2 py-1"
+                className="w-24 rounded border border-term-border px-2 py-1"
               />
             </label>
           ))}
@@ -240,7 +240,7 @@ export function Faker() {
           {uploads.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-3">
               {uploads.map((item, index) => (
-                <li key={item.id} className="rounded border border-zinc-800 p-2 text-center">
+                <li key={item.id} className="border border-term-border p-2 text-center">
                   <img src={item.url} alt={item.file.name} className="h-20 w-20 object-cover" />
                   <p className="mt-1 max-w-24 truncate text-xs text-zinc-300">{item.file.name}</p>
                   <div className="mt-1 flex justify-center gap-1 text-xs">
@@ -248,7 +248,7 @@ export function Faker() {
                       type="button"
                       disabled={index === 0}
                       onClick={() => moveUpload(index, -1)}
-                      className="rounded border border-zinc-700 px-2 py-0.5 disabled:opacity-40"
+                      className="rounded border border-term-border px-2 py-0.5 disabled:opacity-40"
                     >
                       ←
                     </button>
@@ -256,7 +256,7 @@ export function Faker() {
                       type="button"
                       disabled={index === uploads.length - 1}
                       onClick={() => moveUpload(index, 1)}
-                      className="rounded border border-zinc-700 px-2 py-0.5 disabled:opacity-40"
+                      className="rounded border border-term-border px-2 py-0.5 disabled:opacity-40"
                     >
                       →
                     </button>

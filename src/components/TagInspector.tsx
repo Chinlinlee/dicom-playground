@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { trackToolUse } from '../lib/analytics';
-import { FilePicker } from './FilePicker';
+import { FilePicker, type FilePickerHandle } from './FilePicker';
 import { DicomParseError } from '../lib/dicom/parse';
 import { extractTagsFromFile, type DicomTagList, type DicomTagRow } from '../lib/dicom/tags';
 
@@ -24,11 +24,11 @@ function TagRowView({
   };
 
   return (
-    <tr className={row.isKeyField ? 'bg-zinc-800' : ''}>
+    <tr className={row.isKeyField ? 'bg-lime-400/10' : ''}>
       <td className="px-3 py-2 font-mono text-xs whitespace-nowrap text-zinc-200">
         {row.groupElement}
         {row.isKeyField && (
-          <span className="ml-2 rounded bg-zinc-700 px-1.5 py-0.5 text-[10px] font-bold text-zinc-200">
+          <span className="ml-2 rounded bg-lime-400 px-1.5 py-0.5 text-[10px] font-bold text-stone-950">
             關鍵欄位
           </span>
         )}
@@ -42,7 +42,7 @@ function TagRowView({
           type="button"
           onClick={() => void handleCopy()}
           aria-label={`複製 ${row.groupElement} 的值`}
-          className="rounded border border-zinc-700 bg-zinc-900 px-2 py-1 text-xs text-zinc-200 hover:bg-zinc-800"
+          className="border border-term-border px-2 py-1 text-xs text-zinc-200 hover:bg-lime-400/10 hover:text-lime-100"
         >
           複製
         </button>
@@ -62,6 +62,9 @@ export function TagInspector() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [copiedTag, setCopiedTag] = useState<string | null>(null);
+  const pickerRef = useRef<FilePickerHandle | null>(null);
+  const dragCounterRef = useRef(0);
+  const [dragActive, setDragActive] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -114,24 +117,53 @@ export function TagInspector() {
     setCopiedTag(tag);
   };
 
-  return (
-    <div className="flex flex-col gap-4">
-      <FilePicker onFileChange={setFile} />
-      {file && (
-        <p className="text-sm text-zinc-300">
-          已選取 {file.name}，標籤解析結果如下；解析失敗會直接顯示原因。
-        </p>
-      )}
+  // 工具操作區拖放：僅 Files 拖曳觸發，計數避免子元素進出造成閃爍（仿 Viewer）
+  const hasFiles = (event: React.DragEvent) => event.dataTransfer.types.includes('Files');
 
-      {!file && (
-        <div className="flex h-40 flex-col items-center justify-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900 text-center">
-          <p className="font-bold text-zinc-200">標籤檢視器</p>
-          <p className="text-sm text-zinc-400">選取檔案後，全部標籤將在此列出，可搜尋、可複製。</p>
-        </div>
-      )}
+  const handleToolDragEnter = (event: React.DragEvent) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dragCounterRef.current += 1;
+    setDragActive(true);
+  };
+
+  const handleToolDragOver = (event: React.DragEvent) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+  };
+
+  const handleToolDragLeave = (event: React.DragEvent) => {
+    if (!hasFiles(event)) return;
+    dragCounterRef.current -= 1;
+    if (dragCounterRef.current <= 0) {
+      dragCounterRef.current = 0;
+      setDragActive(false);
+    }
+  };
+
+  const handleToolDrop = (event: React.DragEvent) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dragCounterRef.current = 0;
+    setDragActive(false);
+    const dropped = event.dataTransfer.files?.[0];
+    if (dropped) pickerRef.current?.acceptFile(dropped);
+  };
+
+  return (
+    <div
+      className={`flex flex-col gap-4 rounded-lg border-2 border-dashed transition-colors ${
+        dragActive ? 'border-lime-400 bg-lime-400/10' : 'border-transparent'
+      }`}
+      onDragEnter={handleToolDragEnter}
+      onDragOver={handleToolDragOver}
+      onDragLeave={handleToolDragLeave}
+      onDrop={handleToolDrop}
+    >
+      <FilePicker ref={pickerRef} variant="toolbar" onFileChange={setFile} />
 
       {file && !tagList && !error && (
-        <p className="rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-zinc-400">
+        <p className="border border-term-border bg-black/40 px-4 py-3 text-sm text-zinc-400">
           正在解析標籤…
         </p>
       )}
@@ -144,7 +176,7 @@ export function TagInspector() {
 
       {tagList && (
         <>
-          <section aria-label="關鍵欄位" className="rounded-lg border border-zinc-700 bg-zinc-800 p-4">
+          <section aria-label="關鍵欄位" className="border border-term-border bg-black/40 p-4">
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-bold text-zinc-100">關鍵欄位</h2>
               {tagList.isCompressedTs && (
@@ -196,7 +228,7 @@ export function TagInspector() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="依 tag 編號（如 0020）、VR 或值關鍵字搜尋"
-              className="mt-1 w-full rounded border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+              className="mt-1 w-full border border-term-border bg-black/40 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-lime-400 focus:outline-none"
             />
             <p className="mt-1 text-xs text-zinc-400">
               顯示 {visibleRows.length} / {tagList.rows.length} 個標籤（像素資料不列示）
@@ -205,21 +237,21 @@ export function TagInspector() {
           </div>
 
           {visibleRows.length === 0 ? (
-            <p className="rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-3 text-sm text-zinc-400">
+            <p className="border border-term-border bg-black/40 px-4 py-3 text-sm text-zinc-400">
               沒有符合「{query}」的標籤，請更換搜尋關鍵字。
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-900">
+            <div className="overflow-x-auto border border-term-border bg-black/40">
               <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-zinc-800 bg-zinc-900 text-xs text-zinc-300">
+                  <tr className="border-b border-term-border text-xs text-zinc-400">
                     <th scope="col" className="px-3 py-2">標籤</th>
                     <th scope="col" className="px-3 py-2">VR</th>
                     <th scope="col" className="px-3 py-2">值</th>
                     <th scope="col" className="px-3 py-2">操作</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-800">
+                <tbody className="divide-y divide-term-border">
                   {visibleRows.map((row) => (
                     <TagRowView key={row.tag} row={row} onCopied={handleCopied} />
                   ))}

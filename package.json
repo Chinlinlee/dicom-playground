@@ -22,12 +22,22 @@
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/react": "^7.1.10",
     "@astrojs/sitemap": "^3.7.8",
+    "@cornerstonejs/core": "5.29.5",
+    "@cornerstonejs/dicom-image-loader": "5.29.5",
+    "@cornerstonejs/metadata": "5.29.5",
+    "@cornerstonejs/tools": "5.29.5",
     "astro": "^7.5.1",
     "dcmjs": "^1.1.1",
+    "dicom-parser": "1.8.21",
+    "events": "^3.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@cornerstonejs/codec-charls": "1.2.7",
+    "@cornerstonejs/codec-libjpeg-turbo-8bit": "1.2.8",
+    "@cornerstonejs/codec-openjpeg": "1.3.6",
+    "@cornerstonejs/codec-openjph": "2.4.11",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
@@ -38,6 +48,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
+    "vite-plugin-static-copy": "4.1.1",
     "vitest": "^5.1.2"
   }
 }

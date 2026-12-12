@@ -11,9 +11,22 @@ declare module 'dcmjs' {
     metaDict?: Record<string, DicomElement>;
   }
 
+  export class DicomDict {
+    constructor(meta: Record<string, DicomElement>);
+    dict: Record<string, DicomElement>;
+    write(options?: { fragmentMultiframe?: boolean }): Uint8Array;
+  }
+
+  export const DicomMetaDictionary: {
+    uid(): string;
+    denaturalizeDataset(dataset: Record<string, unknown>): Record<string, DicomElement>;
+  };
+
   export const data: {
     DicomMessage: {
       readFile(buffer: Uint8Array): DicomDictResult;
     };
+    DicomDict: typeof DicomDict;
+    DicomMetaDictionary: typeof DicomMetaDictionary;
   };
 }

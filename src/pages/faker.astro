@@ -1,6 +1,6 @@
 ---
 import ThickPageLayout from '../layouts/ThickPageLayout.astro';
-import { ToolShell } from '../components/ToolShell';
+import { Faker } from '../components/Faker';
 import Content from '../content/tools/faker.mdx';
 import '../styles/global.css';
 
@@ -23,6 +23,6 @@ const jsonLd = {
   intro="給開發與測試用的假 DICOM 一鍵產生，產出標示為模擬資料。"
   jsonLd={jsonLd}
 >
-  <ToolShell slot="tool" title="假 DICOM 產生器" client:only="react" />
+  <Faker slot="tool" client:only="react" />
   <Content />
 </ThickPageLayout>

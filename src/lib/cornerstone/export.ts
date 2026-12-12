@@ -94,9 +94,12 @@ export function isBlankPngData(rgba: ArrayLike<number>): boolean {
 export function buildSnapFilename(input: {
   sopInstanceUid: string | null;
   frameIndex: number;
+  extension?: string;
 }): string {
   const cleaned = (input.sopInstanceUid ?? '').replace(/[^A-Za-z0-9.-]/g, '');
   const tail = cleaned.length > 0 ? cleaned.slice(-8) : 'unknown';
   const frame = Math.max(0, Math.trunc(input.frameIndex)) + 1;
-  return `dicom-snap-${tail}-frame${frame}.png`;
+  const extBody = (input.extension ?? '.png').replace(/^\./, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const extension = extBody.length > 0 ? `.${extBody}` : '.png';
+  return `dicom-snap-${tail}-frame${frame}${extension}`;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import {
   clearCurrentFile,
   emitCurrentFileChange,
@@ -17,11 +17,18 @@ function formatBytes(size: number): string {
   return `${(size / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-interface Props {
-  onFileChange: (file: File | null) => void;
+export interface FilePickerHandle {
+  acceptFile: (file: File) => void;
 }
 
-export function FilePicker({ onFileChange }: Props) {
+interface Props {
+  onFileChange: (file: File | null) => void;
+  variant?: 'box' | 'toolbar';
+  actions?: ReactNode;
+  ref?: Ref<FilePickerHandle>;
+}
+
+export function FilePicker({ onFileChange, variant = 'box', actions, ref }: Props) {
   const [current, setCurrent] = useState<CurrentFileInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -86,6 +93,54 @@ export function FilePicker({ onFileChange }: Props) {
     onFileChange(null);
   };
 
+  useImperativeHandle(ref, () => ({
+    acceptFile: (file: File) => {
+      void acceptFile(file);
+    },
+  }));
+
+  const pickButton = (
+    <label className="cursor-pointer rounded bg-lime-400 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300">
+      選取檔案
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".dcm,application/dicom"
+        className="sr-only"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) void acceptFile(file);
+        }}
+      />
+    </label>
+  );
+  const clearButton = current ? (
+    <button
+      type="button"
+      onClick={() => void handleClear()}
+      className="rounded border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
+    >
+      清除檔案
+    </button>
+  ) : null;
+
+  if (variant === 'toolbar') {
+    return (
+      <div>
+        <div className="flex flex-wrap items-center gap-3">
+          {pickButton}
+          {actions}
+          {clearButton}
+        </div>
+        {error && (
+          <p role="alert" className="mt-3 rounded bg-red-950 px-3 py-2 text-sm text-red-300">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div>
       <div
@@ -108,28 +163,8 @@ export function FilePicker({ onFileChange }: Props) {
             : '或點擊下方按鈕選取，檔案不會上傳到伺服器'}
         </p>
         <div className="mt-4 flex items-center justify-center gap-3">
-          <label className="cursor-pointer rounded bg-lime-400 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300">
-            選取檔案
-            <input
-              ref={inputRef}
-              type="file"
-              accept=".dcm,application/dicom"
-              className="sr-only"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) void acceptFile(file);
-              }}
-            />
-          </label>
-          {current && (
-            <button
-              type="button"
-              onClick={() => void handleClear()}
-              className="rounded border border-zinc-700 px-4 py-2 text-sm text-zinc-200 hover:bg-zinc-800"
-            >
-              清除檔案
-            </button>
-          )}
+          {pickButton}
+          {clearButton}
         </div>
       </div>
       {error && (

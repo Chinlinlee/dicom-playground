@@ -7,12 +7,14 @@ interface ToolLink {
 interface Props {
   title: string;
   description: string;
-  heading: string;
+  heading?: string;
   intro?: string;
   jsonLd: Record<string, unknown>;
+  layout?: 'standard' | 'hero';
 }
 
-const { title, description, heading, intro, jsonLd } = Astro.props;
+const { title, description, heading, intro, jsonLd, layout = 'standard' } = Astro.props;
+const isHero = layout === 'hero';
 const hasTool = Astro.slots.has('tool');
 
 const tools: ToolLink[] = [
@@ -44,17 +46,17 @@ const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefi
       )
     }
   </head>
-  <body class="min-h-screen bg-white text-stone-800 antialiased">
-    <header class="border-b border-stone-200">
-      <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-        <a href="/" class="text-lg font-bold text-stone-900">DICOM Playground</a>
+  <body class="min-h-screen bg-[#0a0c0a] text-zinc-200 antialiased">
+    <header class="border-b border-zinc-800">
+      <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+        <a href="/" class="text-lg font-bold text-zinc-50">DICOM Playground</a>
         <nav aria-label="工具" class="flex gap-4 text-sm">
           {
             tools.map((tool) => (
               <a
                 href={tool.href}
                 aria-current={currentPath === tool.href ? 'page' : undefined}
-                class="text-stone-600 hover:text-stone-900 aria-current:font-bold aria-current:text-stone-900"
+                class="text-zinc-400 hover:text-zinc-50 aria-current:font-bold aria-current:text-lime-300"
               >
                 {tool.label}
               </a>
@@ -64,14 +66,14 @@ const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefi
       </div>
     </header>
 
-    <main class="mx-auto max-w-4xl px-4">
-      <h1 class="mt-8 text-3xl font-bold text-stone-900">{heading}</h1>
-      {intro && <p class="mt-3 text-stone-600">{intro}</p>}
+    <main class={isHero ? undefined : 'mx-auto max-w-4xl px-4'}>
+      {!isHero && heading && <h1 class="mt-8 text-3xl font-bold text-zinc-50">{heading}</h1>}
+      {!isHero && intro && <p class="mt-3 text-zinc-400">{intro}</p>}
 
       {
         hasTool && (
           <>
-            <p class="mt-6 rounded bg-amber-50 px-3 py-2 text-xs text-amber-900">
+            <p class="mt-6 rounded-lg border border-lime-400/25 bg-lime-400/10 px-3 py-2 text-xs text-lime-200">
               本站為開發與學習工具，非醫療器材，不用於診斷。你的檔案只在瀏覽器本機處理，不會上傳到任何伺服器。
             </p>
             <section aria-label="工具操作區" class="mt-4">
@@ -81,17 +83,18 @@ const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefi
         )
       }
 
-      <article class="mdx-content mt-10">
+      <article class={isHero ? undefined : 'mdx-content mt-10'}>
         <slot />
       </article>
 
-      <nav aria-label="其他工具" class="mt-14 border-t border-stone-200 py-6">
-        <h2 class="text-sm font-bold tracking-wide text-stone-500">其他工具</h2>
+      {isHero ? null : (
+      <nav aria-label="其他工具" class="mt-14 border-t border-zinc-800 py-6">
+        <h2 class="text-sm font-bold tracking-wide text-zinc-500">其他工具</h2>
         <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           {
             tools.map((tool) => (
               <li>
-                <a href={tool.href} class="text-blue-700 hover:underline">
+                <a href={tool.href} class="text-lime-300 hover:underline">
                   {tool.label}
                 </a>
               </li>
@@ -99,9 +102,10 @@ const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefi
           }
         </ul>
       </nav>
+      )}
     </main>
 
-    <footer class="border-t border-stone-200 py-6 text-center text-xs text-stone-500">
+    <footer class="border-t border-zinc-800 py-6 text-center text-xs text-zinc-500">
       DICOM Playground — 檔案不離開瀏覽器，非醫療器材。
     </footer>
   </body>

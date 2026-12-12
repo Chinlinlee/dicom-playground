@@ -161,15 +161,15 @@ export function Faker() {
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="rounded bg-amber-50 px-3 py-2 text-sm text-amber-900">
+      <p className="rounded bg-zinc-800 px-3 py-2 text-sm text-zinc-200">
         產出檔案標示為模擬資料（假 PatientID / FAKE 命名），僅供開發與測試，不得用於臨床。
       </p>
 
       <fieldset disabled={source === 'upload'}>
-        <legend className="font-bold text-stone-800">數量（程式模式）</legend>
+        <legend className="font-bold text-zinc-100">數量（程式模式）</legend>
         <div className="mt-2 flex flex-wrap gap-4">
           {COUNT_FIELDS.map(({ key, label }) => (
-            <label key={key} className="flex flex-col gap-1 text-sm text-stone-700">
+            <label key={key} className="flex flex-col gap-1 text-sm text-zinc-200">
               {label}
               <input
                 aria-label={label}
@@ -178,19 +178,19 @@ export function Faker() {
                 max={20}
                 value={counts[key]}
                 onChange={(event) => setCount(key, Number(event.target.value))}
-                className="w-24 rounded border border-stone-300 px-2 py-1"
+                className="w-24 rounded border border-zinc-700 px-2 py-1"
               />
             </label>
           ))}
         </div>
         {source === 'upload' && (
-          <p className="mt-1 text-xs text-stone-500">上傳模式固定 1 位病患 / 1 檢查 / 1 系列，每張圖一個 Instance。</p>
+          <p className="mt-1 text-xs text-zinc-400">上傳模式固定 1 位病患 / 1 檢查 / 1 系列，每張圖一個 Instance。</p>
         )}
       </fieldset>
 
       <fieldset>
-        <legend className="font-bold text-stone-800">像素來源</legend>
-        <div className="mt-2 flex flex-wrap gap-5 text-sm text-stone-700">
+        <legend className="font-bold text-zinc-100">像素來源</legend>
+        <div className="mt-2 flex flex-wrap gap-5 text-sm text-zinc-200">
           <label className="flex items-center gap-2">
             <input
               type="radio"
@@ -226,7 +226,7 @@ export function Faker() {
 
       {source === 'upload' && (
         <div>
-          <label className="cursor-pointer rounded bg-stone-800 px-4 py-2 text-sm font-bold text-white hover:bg-stone-700">
+          <label className="cursor-pointer rounded bg-lime-400 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300">
             上傳圖片
             <input
               aria-label="上傳圖片"
@@ -240,15 +240,15 @@ export function Faker() {
           {uploads.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-3">
               {uploads.map((item, index) => (
-                <li key={item.id} className="rounded border border-stone-200 p-2 text-center">
+                <li key={item.id} className="rounded border border-zinc-800 p-2 text-center">
                   <img src={item.url} alt={item.file.name} className="h-20 w-20 object-cover" />
-                  <p className="mt-1 max-w-24 truncate text-xs text-stone-600">{item.file.name}</p>
+                  <p className="mt-1 max-w-24 truncate text-xs text-zinc-300">{item.file.name}</p>
                   <div className="mt-1 flex justify-center gap-1 text-xs">
                     <button
                       type="button"
                       disabled={index === 0}
                       onClick={() => moveUpload(index, -1)}
-                      className="rounded border border-stone-300 px-2 py-0.5 disabled:opacity-40"
+                      className="rounded border border-zinc-700 px-2 py-0.5 disabled:opacity-40"
                     >
                       ←
                     </button>
@@ -256,14 +256,14 @@ export function Faker() {
                       type="button"
                       disabled={index === uploads.length - 1}
                       onClick={() => moveUpload(index, 1)}
-                      className="rounded border border-stone-300 px-2 py-0.5 disabled:opacity-40"
+                      className="rounded border border-zinc-700 px-2 py-0.5 disabled:opacity-40"
                     >
                       →
                     </button>
                     <button
                       type="button"
                       onClick={() => removeUpload(index)}
-                      className="rounded border border-red-200 px-2 py-0.5 text-red-700"
+                      className="rounded border border-red-900 px-2 py-0.5 text-red-300"
                     >
                       移除
                     </button>
@@ -280,7 +280,7 @@ export function Faker() {
           type="button"
           disabled={busy}
           onClick={() => void generate()}
-          className="rounded bg-stone-800 px-5 py-2 text-sm font-bold text-white hover:bg-stone-700 disabled:opacity-50"
+          className="rounded bg-lime-400 px-5 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300 disabled:opacity-50"
         >
           {busy ? '產生中…' : '產生假 DICOM（zip）'}
         </button>
@@ -288,7 +288,7 @@ export function Faker() {
           <a
             href={result.url}
             download="faker-dicom.zip"
-            className="rounded bg-blue-700 px-5 py-2 text-sm font-bold text-white hover:bg-blue-600"
+            className="rounded bg-lime-400 px-5 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300"
           >
             下載 zip（{result.count} 個 DICOM）
           </a>
@@ -296,7 +296,7 @@ export function Faker() {
       </div>
 
       {error && (
-        <p role="alert" className="rounded bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p role="alert" className="rounded bg-red-950 px-4 py-3 text-sm text-red-300">
           {error}
         </p>
       )}

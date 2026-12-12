@@ -191,27 +191,27 @@ export function Snap() {
       />
 
       {frameCount > 1 && (
-        <div className="flex items-center gap-3 rounded-lg border border-stone-200 px-4 py-3">
+        <div className="flex items-center gap-3 rounded-lg border border-zinc-800 px-4 py-3">
           <button
             type="button"
             disabled={frameIndex <= 0}
             onClick={() => goToFrame(frameIndex - 1)}
-            className="rounded border border-stone-300 px-3 py-1 text-sm text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+            className="rounded border border-zinc-700 px-3 py-1 text-sm text-zinc-200 hover:bg-zinc-800 disabled:opacity-40"
           >
             上一幀
           </button>
-          <span className="text-sm text-stone-700">
+          <span className="text-sm text-zinc-200">
             第 {frameIndex + 1} / 共 {frameCount} 幀
           </span>
           <button
             type="button"
             disabled={frameIndex >= frameCount - 1}
             onClick={() => goToFrame(frameIndex + 1)}
-            className="rounded border border-stone-300 px-3 py-1 text-sm text-stone-700 hover:bg-stone-100 disabled:opacity-40"
+            className="rounded border border-zinc-700 px-3 py-1 text-sm text-zinc-200 hover:bg-zinc-800 disabled:opacity-40"
           >
             下一幀
           </button>
-          <p className="text-xs text-stone-500">也可用滾輪切換幀</p>
+          <p className="text-xs text-zinc-400">也可用滾輪切換幀</p>
         </div>
       )}
 
@@ -221,26 +221,26 @@ export function Snap() {
           data-testid="snap-export"
           disabled={!loaded || exporting}
           onClick={() => void exportPng()}
-          className="rounded bg-stone-800 px-4 py-2 text-sm font-bold text-white hover:bg-stone-700 disabled:opacity-40"
+          className="rounded bg-lime-400 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300 disabled:opacity-40"
         >
           {exporting ? '匯出中…' : '匯出 PNG'}
         </button>
-        <p className="text-sm text-stone-500">匯出會套用目前幀與窗寬窗位，先預覽確認再下載</p>
+        <p className="text-sm text-zinc-400">匯出會套用目前幀與窗寬窗位，先預覽確認再下載</p>
       </div>
 
       {blankWarning && (
         <p
           role="alert"
           data-testid="snap-blank-warning"
-          className="rounded bg-amber-50 px-4 py-3 text-sm text-amber-800"
+          className="rounded bg-zinc-800 px-4 py-3 text-sm text-zinc-200"
         >
           {blankWarning}
         </p>
       )}
 
       {preview && (
-        <div className="flex flex-col gap-3 rounded-lg border border-stone-200 px-4 py-3">
-          <p className="text-sm font-bold text-stone-800">匯出預覽</p>
+        <div className="flex flex-col gap-3 rounded-lg border border-zinc-800 px-4 py-3">
+          <p className="text-sm font-bold text-zinc-100">匯出預覽</p>
           <img
             data-testid="snap-preview"
             src={preview.url}
@@ -251,7 +251,7 @@ export function Snap() {
             data-testid="snap-download"
             href={preview.url}
             download={preview.filename}
-            className="w-fit rounded bg-stone-800 px-4 py-2 text-sm font-bold text-white hover:bg-stone-700"
+            className="w-fit rounded bg-lime-400 px-4 py-2 text-sm font-bold text-stone-950 hover:bg-lime-300"
           >
             下載 PNG（{preview.filename}）
           </a>
@@ -259,7 +259,7 @@ export function Snap() {
       )}
 
       {error && (
-        <p role="alert" className="rounded bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p role="alert" className="rounded bg-red-950 px-4 py-3 text-sm text-red-300">
           {error}
         </p>
       )}

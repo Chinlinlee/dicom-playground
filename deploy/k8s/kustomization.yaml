@@ -5,4 +5,5 @@ resources:
   - goatcounter.yaml
   - goatcounter-ingress.yaml
   - host-service.yaml
+  - host-endpointslice.yaml
   - httproute.yaml

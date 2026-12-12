@@ -1,0 +1,18 @@
+# 手動 EndpointSlice：把 service 指向 host 的 cni0 bridge 位址（單節點 Pod→Host 經 cni0）。
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: dicom-playground-host-1
+  namespace: default
+  labels:
+    kubernetes.io/service-name: dicom-playground-host
+addressType: IPv4
+endpoints:
+  - addresses:
+      - <REDACTED_IP>
+    conditions:
+      ready: true
+ports:
+  - name: ""
+    port: 4325
+    protocol: TCP

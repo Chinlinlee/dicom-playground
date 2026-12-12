@@ -31,10 +31,12 @@ spec:
         - name: goatcounter
           image: arp242/goatcounter:2.7.0
           args:
-            - server
-            - -dbconnect
+            - serve
+            - -db
             - sqlite+/data/goatcounter.sqlite3
-            - -createdb
+            - -automigrate
+            - -listen
+            - 0.0.0.0:8081
           ports:
             - containerPort: 8081
           volumeMounts:
@@ -61,7 +63,9 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: goatcounter
+  # 名稱故意不用 "goatcounter"：k8s 會為同名 Service 注入 GOATCOUNTER_PORT=tcp://...，
+  # 與 GoatCounter 自身 env 設定衝突導致啟動失敗（實測）。
+  name: counter
   namespace: dicom-playground
   labels:
     app: goatcounter

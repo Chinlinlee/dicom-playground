@@ -10,6 +10,7 @@ export interface CurrentFrame {
   samplesPerPixel: number;
   photometricMonochrome1: boolean;
   voiRange: { lower: number; upper: number } | null;
+  imageVoiRange: { lower: number; upper: number } | null;
   rescaleSlope: number;
   rescaleIntercept: number;
   frameIndex: number;
@@ -22,6 +23,7 @@ export interface ViewerHandle {
   getFrameCount: () => number;
   setFrameIndex: (index: number) => Promise<void>;
   getCurrentFrame: () => Promise<CurrentFrame>;
+  purgeCache: () => void;
   onWindowLevelChange: ((wl: { width: number; level: number }) => void) | null;
   destroy: () => void;
 }
@@ -214,15 +216,20 @@ export async function createViewer(element: HTMLDivElement): Promise<ViewerHandl
         };
       };
 
+      // 影像自身窗寬窗位：陣列取首元素，width 須 > 0 且兩者須為有限數；與 viewport 當下手拉 voiRange 互不影響。
+      const imageWidthRaw = Array.isArray(image.windowWidth) ? image.windowWidth[0] : image.windowWidth;
+      const imageCenterRaw = Array.isArray(image.windowCenter) ? image.windowCenter[0] : image.windowCenter;
+      const imageVoiRange: { lower: number; upper: number } | null =
+        typeof imageWidthRaw === 'number' &&
+        typeof imageCenterRaw === 'number' &&
+        Number.isFinite(imageWidthRaw) &&
+        Number.isFinite(imageCenterRaw) &&
+        imageWidthRaw > 0
+          ? { lower: imageCenterRaw - imageWidthRaw / 2, upper: imageCenterRaw + imageWidthRaw / 2 }
+          : null;
+
       const { voiRange } = viewport.getProperties();
-      let resolvedVoiRange: { lower: number; upper: number } | null = voiRange ?? null;
-      if (!resolvedVoiRange) {
-        const widthRaw = Array.isArray(image.windowWidth) ? image.windowWidth[0] : image.windowWidth;
-        const centerRaw = Array.isArray(image.windowCenter) ? image.windowCenter[0] : image.windowCenter;
-        if (typeof widthRaw === 'number' && typeof centerRaw === 'number' && widthRaw > 0) {
-          resolvedVoiRange = { lower: centerRaw - widthRaw / 2, upper: centerRaw + widthRaw / 2 };
-        }
-      }
+      const resolvedVoiRange: { lower: number; upper: number } | null = voiRange ?? imageVoiRange;
 
       const photometric = (
         image.photometricInterpretation ??
@@ -238,10 +245,19 @@ export async function createViewer(element: HTMLDivElement): Promise<ViewerHandl
           image.imageFrame?.samplesPerPixel ?? image.numberOfComponents ?? (image.color ? 3 : 1),
         photometricMonochrome1: photometric === 'MONOCHROME1',
         voiRange: resolvedVoiRange,
+        imageVoiRange,
         rescaleSlope: image.slope ?? 1,
         rescaleIntercept: image.intercept ?? 0,
         frameIndex: currentFrameIndex,
       };
+    },
+
+    purgeCache(): void {
+      // core.cache 為 Cornerstone singleton 快取；缺失或版本差異時靜默跳過，不中斷批次流程。
+      try {
+        core.cache?.purgeCache?.();
+      } catch {
+      }
     },
 
     getWindowLevel(): { width: number; level: number } | null {

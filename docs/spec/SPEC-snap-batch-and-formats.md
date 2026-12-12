@@ -1,6 +1,6 @@
 # Spec Delta: Snap 批次轉檔與多格式匯出
 
-Status: proposed（待人工核准；核准前不進 Plan/Tasks/實作）
+Status: implemented（2026-12-12 實作完成；追蹤 issue #23 [Checkpoint Delta]，子任務 #24–#29。J2K spike 結論 GO：採用既有 `@cornerstonejs/codec-openjpeg` 全量建置的 encoder 以 wasm2js 動態載入整合，瀏覽器 Worker 載入已由 e2e 實證）
 模組：`snap`（見 `docs/spec/capability-map.md`；依賴 `viewer` 的畫面/`dicom-core` 解析，不直接改其邊界）
 上位規格：`docs/spec/SPEC-dicom-playground.md`（V1，approved）——未提及處一律繼承該 spec 的 Tech Stack、Commands、Code Style、Testing Strategy 與 Boundaries
 

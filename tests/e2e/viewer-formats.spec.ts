@@ -2,6 +2,9 @@ import { expect, test } from '@playwright/test';
 
 const SUPPORTED_FIXTURES = [
   { file: 'ct-uncompressed.dcm', wasm: null },
+  { file: 'ct-implicit-vr-le.dcm', wasm: null },
+  { file: 'ct-explicit-vr-be.dcm', wasm: null },
+  { file: 'ct-deflated-explicit-vr-le.dcm', wasm: null },
   { file: 'ct-rle-lossless.dcm', wasm: null },
   { file: 'ct-jpeg-baseline.dcm', wasm: 'libjpegturbowasm_decode.wasm' },
   // Extended (Process 2/4) 在 Cornerstone 走內建 JS decoder，不載 WASM（實測無 /cs-wasm/ 請求）

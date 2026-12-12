@@ -36,7 +36,17 @@ export default defineConfig({
     },
     optimizeDeps: {
       exclude: ['@cornerstonejs/dicom-image-loader'],
-      include: ['dicom-parser'],
+      // libjpeg/charls/openjpeg/openjph 的 wasm glue 是 Emscripten UMD/CJS，
+      // loader 以 default import 載入子路徑；dev 不預打包就會被當 ESM 直出而無 default
+      // export（實測錯誤:does not provide an export named 'default'）。強制預打包讓
+      // esbuild 轉出 default，只影響 dev，production build 不走 optimizeDeps。
+      include: [
+        'dicom-parser',
+        '@cornerstonejs/codec-libjpeg-turbo-8bit/decodewasmjs',
+        '@cornerstonejs/codec-charls/decodewasmjs',
+        '@cornerstonejs/codec-openjpeg/decodewasmjs',
+        '@cornerstonejs/codec-openjph/wasmjs',
+      ],
     },
     worker: {
       format: 'es',

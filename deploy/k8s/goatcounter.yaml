@@ -29,7 +29,7 @@ spec:
     spec:
       containers:
         - name: goatcounter
-          image: goatcounter/goatcounter:latest
+          image: arp242/goatcounter:2.7.0
           args:
             - server
             - -dbconnect

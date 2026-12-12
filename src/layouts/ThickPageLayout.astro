@@ -79,7 +79,7 @@ const goatCounterUrl = import.meta.env.PUBLIC_GOATCOUNTER_URL as string | undefi
           </main>
         </>
       ) : isTool ? (
-        <div class="flex w-full flex-col px-2.5 pt-2.5 font-mono sm:px-4 sm:pt-4 lg:h-dvh">
+        <div class="flex w-full flex-col overflow-x-clip px-2.5 pt-2.5 pb-2.5 font-mono sm:px-4 sm:pt-4 lg:h-dvh">
           <div class="grid flex-1 gap-2.5 lg:min-h-0 lg:grid-cols-[236px_minmax(0,1fr)_112px]">
             {/* [0] nav + session */}
             <aside class="term-pane flex flex-col lg:min-h-0 lg:overflow-y-auto">

@@ -30,6 +30,23 @@ for (const { path, heading } of toolPages) {
     expect(cBox).not.toBeNull();
     expect(dBox!.y).toBeLessThan(cBox!.y);
 
+    // 滿版不溢出：頁面寬度不超過 viewport，所有 pane 完整落在畫面內（Task 18 截斷迴歸）
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+      innerWidth: window.innerWidth,
+      innerHeight: window.innerHeight,
+      panes: Array.from(document.querySelectorAll('.term-pane')).map((p) => {
+        const r = p.getBoundingClientRect();
+        return { right: r.right, bottom: r.bottom };
+      }),
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+    for (const pane of overflow.panes) {
+      expect(pane.right).toBeLessThanOrEqual(overflow.innerWidth);
+      expect(pane.bottom).toBeLessThanOrEqual(overflow.innerHeight);
+    }
+
     // FAQ 以 details 靜態呈現、JSON-LD 存在、canonical 正確
     expect(await page.locator('details').count()).toBeGreaterThanOrEqual(2);
     const ldJson = await page.locator('script[type="application/ld+json"]').textContent();

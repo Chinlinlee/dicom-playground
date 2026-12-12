@@ -1,5 +1,5 @@
 #!/bin/sh
-# 與 VPS <APP_ROOT>/shared/run.sh 相同（systemd app@ 模板以
-# /srv/apps/%i/current/run.sh 執行，current 為 release 目錄的 symlink）。
-# python http.server 只綁 cni0 bridge 位址 <REDACTED_IP>，僅叢集內 Traefik 可達。
-exec /usr/bin/python3 -m http.server "${PORT:-4325}" --bind <REDACTED_IP> --directory "$(dirname "$0")/dist"
+# 由 host systemd 服務以 current/run.sh 執行（current 為 release 目錄的 symlink）。
+# python http.server 只綁 HOST_BIND_IP（host bridge 位址，由 host 私有環境變數提供，
+# 值不入版控），僅叢集內 Gateway 可達；未設定即 fail-closed 拒絕啟動。
+exec /usr/bin/python3 -m http.server "${PORT:-4325}" --bind "${HOST_BIND_IP:?HOST_BIND_IP 未設定（host 私有環境變數，勿入版控）}" --directory "$(dirname "$0")/dist"

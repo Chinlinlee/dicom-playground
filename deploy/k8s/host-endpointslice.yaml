@@ -1,4 +1,6 @@
-# 手動 EndpointSlice：把 service 指向 host 的 cni0 bridge 位址（單節點 Pod→Host 經 cni0）。
+# 手動 EndpointSlice：把 service 指向 host 的 bridge 位址（單節點 Pod→Host）。
+# 下方 192.0.2.1 為 RFC 5737 範例佔位；套用前改為你的 host bridge 位址，
+# 真實 IP 勿入版控（建議以 repo 外的私有 kustomize patch 覆寫）。
 apiVersion: discovery.k8s.io/v1
 kind: EndpointSlice
 metadata:
@@ -9,7 +11,7 @@ metadata:
 addressType: IPv4
 endpoints:
   - addresses:
-      - <REDACTED_IP>
+      - 192.0.2.1
     conditions:
       ready: true
 ports:

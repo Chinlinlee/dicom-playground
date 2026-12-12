@@ -1,5 +1,5 @@
-# 指向 host 上 systemd 靜態伺服器（<REDACTED_IP>:4325）的 Service（default namespace，
-# 與實機 dicom-playground-host 一致）。
+# 指向 host 上 systemd 靜態伺服器的 Service（default namespace，
+# 與實機 dicom-playground-host 一致；host 位址見 host-endpointslice.yaml 範例說明）。
 apiVersion: v1
 kind: Service
 metadata:

@@ -8,6 +8,11 @@ const SUPPORTED_FIXTURES = [
   { file: 'ct-jpeg-extended.dcm', wasm: null },
   { file: 'ct-jpeg-lossless.dcm', wasm: null },
   { file: 'ct-jpegls-lossless.dcm', wasm: 'charlswasm_decode.wasm' },
+  { file: 'ct-jpegls-nearlossless.dcm', wasm: 'charlswasm_decode.wasm' },
+  { file: 'ct-jpeg2000-lossless.dcm', wasm: 'openjpegwasm_decode.wasm' },
+  { file: 'ct-jpeg2000-lossy.dcm', wasm: 'openjpegwasm_decode.wasm' },
+  { file: 'ct-htj2k-lossless.dcm', wasm: 'openjphjs.wasm' },
+  { file: 'ct-htj2k-lossy.dcm', wasm: 'openjphjs.wasm' },
 ] as const;
 
 for (const { file, wasm } of SUPPORTED_FIXTURES) {
@@ -23,6 +28,8 @@ for (const { file, wasm } of SUPPORTED_FIXTURES) {
     await expect(page.locator('[data-testid="viewer-viewport"] canvas')).toBeVisible({
       timeout: 30_000,
     });
+    // 解碼完成訊號：窗寬控制出現（canvas 元素在解碼前即存在，不能只看 canvas）
+    await expect(page.getByLabel('窗寬')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('alert')).toHaveCount(0);
     // 首次解碼時間（本機 headless 僅供參考，完整數據見 issue 紀錄）
     console.log(`${file} time-to-canvas: ${Date.now() - startedAt}ms wasmRequests=${wasmRequests.length}`);

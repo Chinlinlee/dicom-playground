@@ -22,10 +22,10 @@ Status: approved（Phase 1 於 2026-12-12 核准，含 Q1–Q8 定案）
 - Q2 範例影像：單一去識別化基底影像 + 本機轉檔產生各 transfer syntax 變體（不逐格式外找）；每一份測試影像的來源、授權、轉檔工具與參數逐份登記於 `docs/test-fixtures.md`（wiki），未登記不得加入
 - Q3 跨工具頁檔案沿用：IndexedDB 存 Blob（File 本體 + 檔名，同站本機），工具頁自動讀取並提供更換/清除入口；儲存不可用或配額不足時退回該頁重新選檔，設計為可恢復狀態，不冒充成功
 - Q4 Faker 下載：zip 單一下載，內部目錄沿用舊 CLI 結構（StudyUID/SeriesUID/InstanceNumber.dcm）
-- Q5 HTJ2K：條件式支援。以同一基底在本機用 OpenJPH encoder 產出 HTJ2K 測試檔實測 Cornerstone codec（OpenJPH）；測得過才於 PRD §4 宣稱支援，測不過列入 v1 不支援清單，不擋 v1 上線
+- Q5 HTJ2K：條件式支援。以同一基底在本機用 OpenJPH encoder 產出 HTJ2K 測試檔實測 Cornerstone codec（OpenJPH）；測得過才於 PRD §4 宣稱支援，測不過列入 v1 不支援清單，不擋 v1 上線。**結果（Task 8，2026-12-12）**：HTJ2K Lossless/Lossy fixture 實測解碼通過，已轉 supported（OpenJPH 0.33.0 本機 MinGW 建置，SIMD 建置在本機 crash 故用 OJPH_DISABLE_SIMD=ON）
 - Q6 網域：`chin0.com` 旗下 `dicom-playground.chin0.com` 為工具站 canonical 網域
 - Q7 分析：同 VPS 自架 GoatCounter（單容器、SQLite；不用 Umami+Postgres 的較重組合，也不用需 ClickHouse 的 Plausible）；事件僅頁面瀏覽、工具使用、transfer syntax 類別，絕不記錄檔名與標籤值
-- Q8 WASM 標頭：預設不設 COOP/COEP；整合階段逐 codec 實測無 isolation 下解碼與 SIMD 路徑，若有 codec 確實需要，再評估 `COEP: credentialless` 的寬鬆模式，不全域上 `require-corp`
+- Q8 WASM 標頭：預設不設 COOP/COEP；整合階段逐 codec 實測無 isolation 下解碼與 SIMD 路徑，若有 codec 確實需要，再評估 `COEP: credentialless` 的寬鬆模式，不全域上 `require-corp`。**結果（Task 8，2026-12-12）**：preview/e2e 全程無 COOP/COEP 標頭，12 種格式（含 CharLS/libjpeg/OpenJPEG/OpenJPH WASM）皆解碼通過，維持不設標頭；SIMD 路徑未逐一驗證、Safari 未實測，不宣稱
 
 ## Objective
 

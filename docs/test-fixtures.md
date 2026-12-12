@@ -26,17 +26,17 @@
 | `ct-jpeg-extended.dcm`（4,388 bytes） | JPEG Extended (Process 2/4) `1.2.840.10008.1.2.4.51` | 同上 | 同上 | `dcmcjpeg +ee +be +q 90`（強制 8-bit，避免無 `+be` 時的 12-bit 產出） | ✅ `dcmdump` 確認 (0002,0010)=`1.2.840.10008.1.2.4.51`（JPEGExtended:Process2+4）；`dcm2pnm` 解碼成功 |
 | `ct-jpeg-lossless.dcm`（16,182 bytes） | JPEG Lossless, Process 14 `1.2.840.10008.1.2.4.57` | 同上 | 同上 | `dcmcjpeg +el +tl` | ✅ `dcmdump` 確認 (0002,0010)=`1.2.840.10008.1.2.4.57`（JPEGLossless:Non-hierarchical:Process14）；`dcm2pnm` 解碼成功。註：此指令實產 UID 為 `.57`（Process 14），非研究筆記預期的 `.70`（JPEG Lossless SWL）；本專案 parser 兩者皆列 supported，登記以實測 `.57` 為準 |
 | `ct-jpegls-lossless.dcm`（15,682 bytes） | JPEG-LS Lossless `1.2.840.10008.1.2.4.80` | 同上 | 同上 | `dcmcjpls +el` | ✅ `dcmdump` 確認 (0002,0010)=`1.2.840.10008.1.2.4.80`（JPEGLSLossless）；`dcm2pnm` 解碼成功 |
+| `ct-jpegls-nearlossless.dcm`（4,212 bytes） | JPEG-LS Near-lossless `1.2.840.10008.1.2.4.81` | 同上（unsigned 8-bit windowed 衍生基底，見轉檔欄） | 同上 | `make-jpegls-nearlossless.py`（pydicom，window −1024..3071→0..255、BitsStored 8）+ `dcmcjpls +en`（NEAR=2）。註：signed 原基底被 CharLS 近-lossless 拒絕，故衍生 8-bit 基底，bit depth 與其他變體不同 | ✅ `dcmdump` 確認 (0002,0010)=`1.2.840.10008.1.2.4.81`；Viewer e2e 矩陣解碼通過（CharLS WASM） |
+| `ct-jpeg2000-lossless.dcm`（15,176 bytes） | JPEG 2000 Lossless `1.2.840.10008.1.2.4.90` | 同上 | 同上 | GDCM 3.0.24 `gdcmconv -K`（GitHub malaterre/GDCM release Windows x86_64 zip，暫存本機） | ✅ `dcmdump` 確認 (0002,0010)=`1.2.840.10008.1.2.4.90`；Viewer e2e 矩陣解碼通過（OpenJPEG WASM） |
+| `ct-jpeg2000-lossy.dcm`（3,556 bytes） | JPEG 2000 Lossy `1.2.840.10008.1.2.4.91` | 同上 | 同上 | GDCM 3.0.24 `gdcmconv -K -Y -r 20`（lossy；GDCM 印 experimental 警告） | ✅ `dcmdump` 確認 (0002,0010)=`1.2.840.10008.1.2.4.91`；Viewer e2e 矩陣解碼通過（OpenJPEG WASM） |
+| `ct-htj2k-lossless.dcm`（16,042 bytes） | HTJ2K Lossless `1.2.840.10008.1.2.4.201` | 同上 | 同上 | `make-htj2k.py`：pixel 轉 16-bit PGM（BE、two's complement bit pattern）→ OpenJPH 0.33.0 `ojph_compress -reversible true`（本機 MinGW 建置，`OJPH_DISABLE_SIMD=ON`：SIMD 建置在本機 crash）→ pydicom encapsulate 封裝 | ✅ pydicom 確認 (0002,0010)=`1.2.840.10008.1.2.4.201`；Viewer e2e 矩陣解碼通過（OpenJPH WASM） |
+| `ct-htj2k-lossy.dcm`（1,872 bytes） | HTJ2K Lossy `1.2.840.10008.1.2.4.202` | 同上 | 同上 | `make-htj2k.py --lossy`：`ojph_compress -reversible false -qfactor 90`（同上建置） | ✅ pydicom 確認 (0002,0010)=`1.2.840.10008.1.2.4.202`；Viewer e2e 矩陣解碼通過（OpenJPH WASM） |
 | `ct-multiframe-3.dcm`（99,810 bytes，多幀） | Explicit VR Little Endian `1.2.840.10008.1.2.1`，NumberOfFrames=3 | 同上（`ct-uncompressed.dcm` 衍生） | 同上 | `tests/fixtures/make-multiframe.py`（pydicom 3.0.2）：同幀複製×3（第 2 幀像素反相以便目視切換）、NumberOfFrames=3、新 SOP Instance UID | ✅ `dcmdump` 確認 (0028,0008)=3 且 TS 不變；供 Viewer 多幀切換驗證 |
 | `ct-mpeg2-negative.dcm`（34,264 bytes，負面測試） | MPEG-2 MPML `1.2.840.10008.1.2.4.100`（不支援） | 同上（去識別化基底複本） | 同上 | 複製基底後僅改標 meta (0002,0010)：`dcmodify` 不允許寫 group 0002，故以產生腳本內嵌 python 直接改寫 meta 元素並同步修正 (0002,0000) 群組長度（+4 bytes）。**PixelData 未轉為真正的 MPEG stream**，僅供 parser 分類測試 | ✅ meta bytes 確認 (0002,0010)=`1.2.840.10008.1.2.4.100`；`dcmdump` 辨識為 MPEG2 並因 explicit-length PixelData 拒讀（預期行為，非真實 MPEG 檔）；本專案 parser 預期分類 `unsupported`（video） |
 
 ## 待產生／被阻擋（未產出，不得宣稱支援）
 
-| 目標格式 | Transfer Syntax | 狀態 | 阻擋原因 | 下一步 |
-|---|---|---|---|---|
-| JPEG-LS Near-lossless | `1.2.840.10008.1.2.4.81` | 待產生（被阻擋） | `dcmcjpls +en` 對本基底（signed pixels）實測失敗：CharLS 拒絕 `Unsupported pixel representation for near-lossless JPEG-LS compression`。不偽造檔案 | 由 unsigned 8-bit 衍生基底轉檔，或改用其他 encoder 後再登記 |
-| JPEG 2000 Lossless | `1.2.840.10008.1.2.4.90` | 待產生（被阻擋） | 本機無 JPEG 2000 encoder（未裝 GDCM / OpenJPEG），`which gdcmimgconv opj_compress` 皆無 | 需決策是否一次性安裝 GDCM 產生後登記（owner 決定） |
-| JPEG 2000 Lossy | `1.2.840.10008.1.2.4.91` | 待產生（被阻擋） | 同上 | 同上 |
-| HTJ2K Lossless／Lossy | `1.2.840.10008.1.2.4.201`／`.202` | 待產生（被阻擋，依 Q5 條件式） | 本機未裝 OpenJPH encoder，無法產出實測檔；parser 現分類為 `conditional` | Task 8 以 OpenJPH encoder 產出並實測 Cornerstone codec，通過才宣稱支援（Q5） |
+Task 8（2026-12-12）已補齊 JPEG-LS near-lossless、JPEG 2000、HTJ2K 全部 fixture 並實測通過（見上表），目前無被阻擋項目。JPEG 2000 Part 2 Multicomponent（`.92`/`.93`）未產出 fixture、未驗證，不宣稱支援。
 
 ## 驗證摘要
 

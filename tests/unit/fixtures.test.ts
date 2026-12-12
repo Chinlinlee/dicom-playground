@@ -10,6 +10,11 @@ const EXPECTED: Array<{ file: string; uid: string; status: string; category: str
   { file: 'ct-jpeg-extended.dcm', uid: '1.2.840.10008.1.2.4.51', status: 'supported', category: 'jpeg' },
   { file: 'ct-jpeg-lossless.dcm', uid: '1.2.840.10008.1.2.4.57', status: 'supported', category: 'jpeg-lossless' },
   { file: 'ct-jpegls-lossless.dcm', uid: '1.2.840.10008.1.2.4.80', status: 'supported', category: 'jpeg-ls' },
+  { file: 'ct-jpegls-nearlossless.dcm', uid: '1.2.840.10008.1.2.4.81', status: 'supported', category: 'jpeg-ls' },
+  { file: 'ct-jpeg2000-lossless.dcm', uid: '1.2.840.10008.1.2.4.90', status: 'supported', category: 'jpeg2000' },
+  { file: 'ct-jpeg2000-lossy.dcm', uid: '1.2.840.10008.1.2.4.91', status: 'supported', category: 'jpeg2000' },
+  { file: 'ct-htj2k-lossless.dcm', uid: '1.2.840.10008.1.2.4.201', status: 'supported', category: 'htj2k' },
+  { file: 'ct-htj2k-lossy.dcm', uid: '1.2.840.10008.1.2.4.202', status: 'supported', category: 'htj2k' },
   { file: 'ct-mpeg2-negative.dcm', uid: '1.2.840.10008.1.2.4.100', status: 'unsupported', category: 'video' },
 ];
 

@@ -51,13 +51,13 @@ describe('classifyTransferSyntax', () => {
     expect(isSupportedTransferSyntax(uid)).toBe(false);
   });
 
-  it('HTJ2K 為 conditional（未實測前不宣稱支援）', () => {
+  it('HTJ2K 為 supported（Task 8 OpenJPH fixture 實測通過）', () => {
     for (const uid of ['1.2.840.10008.1.2.4.201', '1.2.840.10008.1.2.4.202']) {
       const info = classifyTransferSyntax(uid);
-      expect(info.status).toBe('conditional');
+      expect(info.status).toBe('supported');
       expect(info.category).toBe('htj2k');
       expect(info.codec).toBe('htj2k');
-      expect(isSupportedTransferSyntax(uid)).toBe(false);
+      expect(isSupportedTransferSyntax(uid)).toBe(true);
     }
   });
 

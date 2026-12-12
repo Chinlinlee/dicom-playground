@@ -49,21 +49,9 @@ const TABLE: Record<string, TableEntry> = {
   // JPEG 2000（Part 1）
   '1.2.840.10008.1.2.4.90': { name: 'JPEG 2000 Lossless', category: 'jpeg2000', status: 'supported', codec: 'jpeg2000' },
   '1.2.840.10008.1.2.4.91': { name: 'JPEG 2000 Lossy', category: 'jpeg2000', status: 'supported', codec: 'jpeg2000' },
-  // HTJ2K：條件式支援，Task 8 以 OpenJPH 實測後才能轉 supported（Q5）
-  '1.2.840.10008.1.2.4.201': {
-    name: 'HTJ2K Lossless',
-    category: 'htj2k',
-    status: 'conditional',
-    codec: 'htj2k',
-    reason: 'HTJ2K 尚未實測（Task 8 spike），未通過前不宣稱支援',
-  },
-  '1.2.840.10008.1.2.4.202': {
-    name: 'HTJ2K Lossy',
-    category: 'htj2k',
-    status: 'conditional',
-    codec: 'htj2k',
-    reason: 'HTJ2K 尚未實測（Task 8 spike），未通過前不宣稱支援',
-  },
+  // HTJ2K：Task 8 以 OpenJPH 產生 fixture 實測通過後轉 supported（Q5）
+  '1.2.840.10008.1.2.4.201': { name: 'HTJ2K Lossless', category: 'htj2k', status: 'supported', codec: 'htj2k' },
+  '1.2.840.10008.1.2.4.202': { name: 'HTJ2K Lossy', category: 'htj2k', status: 'supported', codec: 'htj2k' },
   // JPEG 2000 Part 2 Multicomponent：未確證，不得宣稱支援
   '1.2.840.10008.1.2.4.92': {
     name: 'JPEG 2000 Part 2 Multicomponent Lossless',

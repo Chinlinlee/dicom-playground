@@ -41,6 +41,10 @@ async function initCornerstoneOnce(): Promise<void> {
       import('@cornerstonejs/dicom-image-loader'),
       import('@cornerstonejs/tools'),
     ]);
+    // dicom-parser 的 deflated 路徑要求全域 `pako`（typeof pako !== 'undefined'），
+    // 缺少時 parseDicom 直接 throw「no inflater available」。
+    const pakoModule = await import('pako');
+    (globalThis as { pako?: unknown }).pako ??= pakoModule.default ?? pakoModule;
     dicomLoader.init({
       wasmBasePath: new URL('cs-wasm/', document.baseURI).href,
     });
@@ -122,7 +126,12 @@ export async function createViewer(element: HTMLDivElement): Promise<ViewerHandl
       const metadata = await import('@cornerstonejs/metadata');
       const imageLoader = core.imageLoader;
 
-      const objectUrl = URL.createObjectURL(file);
+      // Deflated 檔案先 inflate 並改寫 TS UID（見 src/lib/dicom/inflateDeflated.ts），
+      // 其餘格式原樣回傳同一 Blob。
+      const { inflateDeflatedPart10 } = await import('../dicom/inflateDeflated');
+      const effectiveFile = await inflateDeflatedPart10(file);
+
+      const objectUrl = URL.createObjectURL(effectiveFile);
       const baseImageId = `wadouri:${objectUrl}`;
 
       try {

@@ -32,6 +32,9 @@ dcmodify -nb -ep \
 
 # --- Conversions (verified DCMTK 3.7.0 commands) ---
 dcmconv +te "$SCRUBBED" "$OUT/ct-uncompressed.dcm"
+dcmconv +ti "$SCRUBBED" "$OUT/ct-implicit-vr-le.dcm"
+dcmconv +tb "$SCRUBBED" "$OUT/ct-explicit-vr-be.dcm"
+dcmconv +td "$SCRUBBED" "$OUT/ct-deflated-explicit-vr-le.dcm"
 dcmcrle "$SCRUBBED" "$OUT/ct-rle-lossless.dcm"
 dcmcjpeg +eb +be +q 90 "$SCRUBBED" "$OUT/ct-jpeg-baseline.dcm"
 dcmcjpeg +ee +be +q 90 "$SCRUBBED" "$OUT/ct-jpeg-extended.dcm"

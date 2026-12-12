@@ -21,6 +21,9 @@
 | 檔名 | Transfer Syntax | 基底來源 | 授權 | 轉檔工具與參數 | 驗證結果 |
 |---|---|---|---|---|---|
 | `ct-uncompressed.dcm`（34,244 bytes） | Explicit VR Little Endian `1.2.840.10008.1.2.1` | pydicom `CT_small.dcm`（去識別化基底，見上） | NEMA WG-04 CT1 縮小版，pydicom（MIT）記載「no restriction believed」 | `dcmconv +te` | ✅ `dcmdump` 確認 (0002,0010)=`1.2.840.10008.1.2.1`；`dcm2pnm` 解碼成功（128×128）；PatientName/ID 已改寫、無 private tags |
+| `ct-implicit-vr-le.dcm`（34,238 bytes） | Implicit VR Little Endian `1.2.840.10008.1.2` | 同上 | 同上 | `dcmconv +ti` | ✅ `dcmdump` 確認 (0002,0010)=LittleEndianImplicit（`1.2.840.10008.1.2`）；`dcm2pnm` 解碼成功；Viewer e2e 矩陣解碼通過（Checkpoint #18 補實測） |
+| `ct-explicit-vr-be.dcm`（34,244 bytes） | Explicit VR Big Endian `1.2.840.10008.1.2.2` | 同上 | 同上 | `dcmconv +tb` | ✅ `dcmdump` 確認 (0002,0010)=BigEndianExplicit（`1.2.840.10008.1.2.2`）；`dcm2pnm` 解碼成功；Viewer e2e 矩陣解碼通過（Checkpoint #18 補實測） |
+| `ct-deflated-explicit-vr-le.dcm`（23,325 bytes） | Deflated Explicit VR Little Endian `1.2.840.10008.1.2.1.99` | 同上 | 同上 | `dcmconv +td` | ✅ `dcmdump` 確認 (0002,0010)=DeflatedLittleEndianExplicit（`1.2.840.10008.1.2.1.99`）；`dcm2pnm` 解碼成功；Viewer e2e 矩陣解碼通過（Checkpoint #18 補實測） |
 | `ct-rle-lossless.dcm`（22,708 bytes） | RLE Lossless `1.2.840.10008.1.2.5` | 同上 | 同上 | `dcmcrle` | ✅ `dcmdump` 確認 (0002,0010)=`1.2.840.10008.1.2.5`（RLELossless）；`dcm2pnm` 解碼成功 |
 | `ct-jpeg-baseline.dcm`（4,372 bytes） | JPEG Baseline (Process 1) `1.2.840.10008.1.2.4.50` | 同上 | 同上 | `dcmcjpeg +eb +be +q 90`（強制 8-bit；產出 BitsAllocated=8、PixelRepresentation=0，Rescale 已由 encoder 調整） | ✅ `dcmdump` 確認 (0002,0010)=`1.2.840.10008.1.2.4.50`（JPEGBaseline）；`dcm2pnm` 解碼成功 |
 | `ct-jpeg-extended.dcm`（4,388 bytes） | JPEG Extended (Process 2/4) `1.2.840.10008.1.2.4.51` | 同上 | 同上 | `dcmcjpeg +ee +be +q 90`（強制 8-bit，避免無 `+be` 時的 12-bit 產出） | ✅ `dcmdump` 確認 (0002,0010)=`1.2.840.10008.1.2.4.51`（JPEGExtended:Process2+4）；`dcm2pnm` 解碼成功 |
@@ -41,5 +44,5 @@ Task 8（2026-12-12）已補齊 JPEG-LS near-lossless、JPEG 2000、HTJ2K 全部
 ## 驗證摘要
 
 - 每一份產出檔皆以 `dcmdump` 確認 (0002,0010) 數值 UID 與上表一致，並以腳本檢查全部檔案的 PatientName=`TEST^FIXTURE`、PatientID=`FIXTURE0001`、private 群組（0009/0011/0019/0021 等）0 筆。
-- 六份可解碼變體另以 `dcm2pnm` 實際解碼驗證皆成功輸出 128×128 影像；MPEG-2 負面檔不做解碼驗證（僅驗 meta 改標與 parser 分類）。
+- DCMTK 產出的可解碼變體（uncompressed 四種、RLE、JPEG 三種、JPEG-LS Lossless）另以 `dcm2pnm` 實際解碼驗證皆成功輸出 128×128 影像；JPEG-LS Near-lossless、JPEG 2000 兩種、HTJ2K 兩種以 Viewer e2e 矩陣（Cornerstone WASM）解碼通過為準；MPEG-2 負面檔不做解碼驗證（僅驗 meta 改標與 parser 分類）。
 - 轉檔工具版本：DCMTK 3.7.0（chocolatey，`dcmdump v3.7.0 2025-12-15`）。

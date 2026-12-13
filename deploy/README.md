@@ -38,10 +38,10 @@ kubectl apply -k deploy/k8s/
 
 ## 驗證清單
 
-- [ ] `curl -I https://dicom-playground.chin0.com/cs-wasm/charlswasm_decode.wasm` 回 `application/wasm`
-- [ ] 五條路由皆 200；各工具開範例/上傳檔可顯示
-- [ ] GoatCounter 儀表板看得到 pageview 與 `/event/...` 事件
-- [ ] 確認無 COOP/COEP 標頭（Q8 結論：不設定，見 spec Decisions）
+- [x] `curl -I https://dicom-playground.chin0.com/cs-wasm/charlswasm_decode.wasm` 回 `application/wasm`
+- [x] 五條路由皆 200；各工具開範例/上傳檔可顯示
+- [x] GoatCounter 儀表板看得到 pageview 與 `/event/...` 事件
+- [x] 確認無 COOP/COEP 標頭（Q8 結論：不設定，見 spec Decisions）
 
 ## 更新
 

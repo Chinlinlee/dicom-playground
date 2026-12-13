@@ -8,7 +8,7 @@ Status: approved（Phase 1 於 2026-12-12 核准，含 Q1–Q8 定案）
 
 1. 目標瀏覽器為支援 WASM 的現代瀏覽器（Chrome/Edge/Firefox/Safari 近期版本），不支援舊瀏覽器降級路徑
 2. 工具站為全新專案，從零建置；`dicom-snap`、`dicom-faker` 只作為邏輯移植來源，不以套件或子路徑依賴引入其程式碼
-3. 部署為純靜態：Astro 建置產出 `dist/`，由 VPS k3s 的 nginx/Caddy 容器託管；無 Node SSR server、無資料庫、無 API 後端
+3. 部署為純靜態（Checkpoint #18 修訂，取代原 k3s 靜態容器規劃）：Astro 建置產出 `dist/`，由 VPS host 上的 `python http.server`（systemd）服務 release 目錄（webhook pull 建置 → 切 `current` symlink → 只綁 host bridge 位址 `HOST_BIND_IP`，未設定 fail-closed）；k8s 僅以 Gateway（終止 TLS）+ HTTPRoute + Service/手動 EndpointSlice 轉送到 host，工具站本身不進 k8s Deployment。無 Node SSR server、無工具站資料庫、無 API 後端（GoatCounter 例外：單容器 + SQLite 跑在 k8s，見 Q7）
 4. 套件管理器用 pnpm（已定案，見 Decisions Q1）
 5. 範例影像全部可公開：去識別化或程序產生，不得含真實病人資料
 6. 個人品牌頁維持既有站台，只改 `/dicom-playground` 頁放介紹與 CTA，不在本 spec 實作範圍內建置工具

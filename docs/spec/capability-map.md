@@ -4,7 +4,7 @@
 
 | Module id | Responsibility | Depends on |
 |---|---|---|
-| `site-shell` | Astro SSG 站台骨架：路由（`/`、`/viewer`、`/tags`、`/faker`、`/snap`）、thick page 版型、SEO/AISEO（title、OG、JSON-LD、sitemap、robots）、`/en` 路由預留、VPS k3s 靜態部署 | — |
+| `site-shell` | Astro SSG 站台骨架：路由（`/`、`/viewer`、`/tags`、`/faker`、`/snap`）、thick page 版型、SEO/AISEO（title、OG、JSON-LD、sitemap、robots）、`/en` 路由預留、VPS host 靜態部署（k8s Gateway/HTTPRoute 轉送，見 SPEC [deploy]） | — |
 | `dicom-core` | 檔案攝入（拖放/選取/範例）、dcmjs 標籤解析、transfer syntax 偵測與支援判定、跨工具頁檔案沿用機制、共用狀態模型 | — |
 | `viewer` | Cornerstone3D 解碼渲染：窗寬窗位、多幀、放大縮小、依 transfer syntax lazily 載入 WASM codec、不支援格式的明確錯誤訊息 | `dicom-core` |
 | `tag-inspector` | 全部 tag 列表（group/element/VR/值）、搜尋、複製、關鍵欄位與 transfer syntax 突出標示 | `dicom-core` |

@@ -5,9 +5,9 @@
 
 🌐 線上版：<https://dicom-playground.chin0.com>
 
-[![DICOM Playground promotion video](promo/video/poster.png)](promo/video/dicom-playground-promo.mp4)
+[![DICOM Playground promotion video](promo/video/poster.png)](https://raw.githubusercontent.com/Chinlinlee/dicom-playground/main/promo/video/dicom-playground-promo.mp4)
 
-▶ [Watch the promotion video（MP4，32 秒）](promo/video/dicom-playground-promo.mp4)
+▶ [Watch the promotion video（MP4，32 秒，直接播放）](https://raw.githubusercontent.com/Chinlinlee/dicom-playground/main/promo/video/dicom-playground-promo.mp4)
 
 ## 功能
 
